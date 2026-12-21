@@ -24,6 +24,7 @@ export interface SequenceEditorProps {
   onCaret?: (position: number) => void;
   orfs?: DocumentOrf[];
   onReverseComplement?: (start: number, end: number) => void;
+  onAddFeature?: (feature: { name: string; type: string; start: number; end: number; strand: 1 | -1 | 0 }) => void;
 }
 
 type TranslateMode = 'off' | 'selected' | Frame;
@@ -38,7 +39,7 @@ function ranges(sel: { start: number; end: number } | undefined, L: number, circ
   return circular ? [{ start: sel.start, end: L }, { start: 0, end: sel.end }] : [{ start: sel.end, end: sel.start }];
 }
 
-export function SequenceEditor({ document, selection, onSelect, onClear, onEdit, onUndo, onRedo, sites, onCaret, orfs = [], onReverseComplement }: SequenceEditorProps) {
+export function SequenceEditor({ document, selection, onSelect, onClear, onEdit, onUndo, onRedo, sites, onCaret, orfs = [], onReverseComplement, onAddFeature }: SequenceEditorProps) {
   const L = document.sequence.length;
   const circular = document.topology === 'circular';
   const viewport = useRef<HTMLDivElement>(null);
@@ -66,6 +67,9 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
   const [goto, setGoto] = useState('1');
   const [hint, setHint] = useState('');
   const [toast, setToast] = useState('');
+  const [naming, setNaming] = useState(false);
+  const [featName, setFeatName] = useState('');
+  const [featType, setFeatType] = useState('misc_feature');
   const [showOrfs, setShowOrfs] = useState(false);
   const [menu, setMenu] = useState<{ x: number; y: number; items: MenuItem[]; label: string } | null>(null);
 
@@ -382,6 +386,20 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
       {editable ? ' · editing unlocked' : ' · editing locked'}
       {toast && <strong class="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-100" role="status" data-testid="copy-toast">{toast}</strong>}
     </p>
+    {hasRange && <div role="toolbar" aria-label="Selection actions" data-testid="selection-bar" class="flex flex-wrap items-center gap-2 rounded-lg border border-accent-500/40 bg-sky-50 px-2 py-1.5 text-xs dark:bg-slate-800">
+      <strong>{selText.length.toLocaleString()} bp</strong>
+      <button type="button" class={BTN} onClick={() => void doCopy('dna')}>Copy</button>
+      <button type="button" class={BTN} onClick={() => void doCopy('reverse-complement')}>Copy reverse complement</button>
+      <button type="button" class={BTN} onClick={() => void doCopy('protein')}>Copy translation</button>
+      {onReverseComplement && <button type="button" class={BTN} disabled={!editable} title={editable ? '' : 'Unlock editing first'} onClick={() => onReverseComplement(lo, hi)}>Reverse-complement</button>}
+      <button type="button" class={BTN} disabled={!editable} title={editable ? '' : 'Unlock editing first'} onClick={() => void edit(lo, hi, '', 'Delete selection')}>Delete</button>
+      {onAddFeature && !naming && <button type="button" class={`${BTN} font-medium`} onClick={() => { setNaming(true); setFeatName(''); }}>Add feature…</button>}
+      {onAddFeature && naming && <form class="flex items-center gap-1" onSubmit={e => { e.preventDefault(); if (!featName.trim()) return; const f = sel?.annotationId ? document.annotations.find(a => a.id === sel.annotationId) : undefined; onAddFeature({ name: featName.trim(), type: featType, start: lo, end: hi || L, strand: f?.location.strand ?? 0 }); setNaming(false); say('Feature added'); }}>
+        <input aria-label="Feature name" autoFocus class={`${BTN} w-32`} placeholder="Feature name" value={featName} onInput={e => setFeatName(e.currentTarget.value)} />
+        <select aria-label="Feature type" class={BTN} value={featType} onChange={e => setFeatType(e.currentTarget.value)}>{['misc_feature', 'CDS', 'promoter', 'terminator', 'rep_origin', 'primer_bind', 'protein_bind', 'tag'].map(t => <option key={t}>{t}</option>)}</select>
+        <button type="submit" class={BTN}>Add</button><button type="button" class={BTN} onClick={() => setNaming(false)}>Cancel</button>
+      </form>}
+    </div>}
     {hint && <p role="alert" class="text-xs text-amber-700 dark:text-amber-400">{hint}</p>}
     <div ref={viewport} data-testid="plasmid-sequence-viewport"
       class="relative h-[min(34rem,62vh)] min-h-72 select-none overflow-auto rounded-lg border border-slate-200 bg-white font-mono outline-none focus-within:ring-2 focus-within:ring-accent-500 dark:border-slate-700 dark:bg-slate-900"

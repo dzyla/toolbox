@@ -205,3 +205,17 @@ describe('Plasmid editor copy and selection', () => {
     expect(written).toEqual([PUC.seq.slice(0, 8)]);
   });
 });
+
+describe('Selection action bar', () => {
+  it('appears for a selection and adds a named feature over it', () => {
+    open();
+    expect(screen.queryByTestId('selection-bar')).toBeNull();
+    const at = (b: number) => ({ clientX: 64 + b * 7.8, clientY: 5, pointerId: 1, button: 0 });
+    fireEvent.pointerDown(viewport(), at(0)); fireEvent.pointerMove(viewport(), at(15)); fireEvent.pointerUp(viewport(), at(15));
+    const bar = within(screen.getByTestId('selection-bar'));
+    fireEvent.click(bar.getByRole('button', { name: 'Add feature…' }));
+    fireEvent.input(bar.getByLabelText('Feature name'), { target: { value: 'My tag' } });
+    fireEvent.submit(bar.getByLabelText('Feature name').closest('form')!);
+    expect(screen.getAllByText(/My tag/).length).toBeGreaterThan(0);
+  });
+});

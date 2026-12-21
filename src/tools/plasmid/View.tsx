@@ -158,6 +158,7 @@ export default function PlasmidView({ projectId }: ToolProps) {
     : <LinearMap document={document} selection={workspace.selection} onSelect={onSelect} orfs={showOrfs ? orfs : []} restrictionSites={filteredSites} hideSelectionRail={split} />;
   const sequenceNode = view === 'Circular map' || view === 'Linear map' ? null
     : <SequenceEditor document={document} selection={workspace.selection} onSelect={onSelect} onClear={() => setWorkspace(clearSelection)} onEdit={performEdit} onUndo={undo} onRedo={redo} sites={filteredSites} onCaret={setCaret} orfs={orfs}
+      onAddFeature={f => { try { commit(addAnnotation(document, { id: newId(), name: f.name, type: f.type, location: { segments: [{ start: f.start, end: f.end }], strand: f.strand }, qualifiers: {}, source: 'manual' }), `Add feature ${f.name}`); setNotice(`Added feature ${f.name}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not add the feature.'); } }}
       onReverseComplement={(start, end) => { try { commit(reverseComplementRange(document, start, end), `Reverse-complement ${start + 1}–${end}`); setNotice(`Reverse-complemented ${start + 1}–${end}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not reverse-complement.'); } }} />;
 
   const tabClass = (on: boolean) => `rounded-lg px-3 py-1.5 text-sm focus-visible:outline-2 ${on ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`;
