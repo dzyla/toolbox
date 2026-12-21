@@ -38,8 +38,7 @@ test('plasmid workspace navigation keeps the sequence viewport stable while sele
   await viewport.evaluate(element => { element.scrollTop = 160; });
   await expect.poll(() => viewport.evaluate(element => element.scrollTop)).toBe(160);
 
-  const box = await viewport.boundingBox();
-  await page.mouse.click(box!.x + 80, box!.y + 40);
+  await viewport.click({ position: { x: 80, y: 40 } });
   await expect(page.getByTestId('sequence-status')).toContainText(/Caret before base|selected/);
   await expect.poll(() => viewport.evaluate(element => element.scrollTop)).toBe(160);
 
