@@ -95,3 +95,16 @@ test('a saved protocol run reopens from Recent projects with its progress', asyn
   await expect(page.getByText(/Opened saved project/)).toBeVisible();
   await expect(page.getByTestId('progress-text')).toContainText('2 /');
 });
+
+test('plasmid sequence pane stays put when a selection appears', async ({ page }) => {
+  await page.goto('/#/t/plasmid');
+  const viewport = page.getByTestId('plasmid-sequence-viewport');
+  await viewport.waitFor();
+  const before = (await viewport.boundingBox())!.y;
+  await viewport.click({ position: { x: 120, y: 40 } });
+  await page.mouse.down();
+  await page.mouse.move((await viewport.boundingBox())!.x + 400, (await viewport.boundingBox())!.y + 40, { steps: 4 });
+  await page.mouse.up();
+  await expect(page.getByTestId('selection-bar')).toBeVisible();
+  expect((await viewport.boundingBox())!.y).toBe(before);
+});

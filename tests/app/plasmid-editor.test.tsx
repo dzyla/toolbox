@@ -187,7 +187,8 @@ describe('Plasmid editor copy and selection', () => {
 
   it('double-click selects the feature under the pointer', () => {
     open();
-    const bar = viewport().querySelector<HTMLElement>('[data-annotation-id]')!;
+    const bars = [...viewport().querySelectorAll<HTMLElement>('[data-annotation-id]')];
+    const bar = bars.find(b => PUC.features.some(f => f.name === (b.getAttribute('aria-label') ?? '').replace('Feature ', '')))!;
     const first = PUC.features.find(f => f.name === (bar.getAttribute('aria-label') ?? '').replace('Feature ', ''));
     expect(first).toBeTruthy();
     fireEvent.pointerDown(bar, { button: 0, pointerId: 1 });
@@ -223,7 +224,7 @@ describe('Selection action bar', () => {
 describe('Feature detail', () => {
   it('shows the DNA and translation of a clicked feature', () => {
     open();
-    const bar = viewport().querySelector<HTMLElement>('[data-annotation-id]')!;
+    const bar = [...viewport().querySelectorAll<HTMLElement>('[data-annotation-id]')].find(b => !/^Feature ORF/.test(b.getAttribute('aria-label') ?? ''))!;
     fireEvent.pointerDown(bar, { button: 0, pointerId: 1 });
     expect(screen.getByTestId('feature-dna').textContent!.length).toBeGreaterThan(5);
   });
@@ -257,5 +258,20 @@ describe('Quick tools', () => {
     const group = screen.getByRole('group', { name: 'Feature types to show' });
     fireEvent.click(within(group).getByRole('button', { name: 'Hide all' }));
     expect(viewport().querySelectorAll('[data-annotation-id]').length).toBeLessThan(before);
+  });
+});
+
+describe('Stable layout and ORF selection', () => {
+  it('keeps the sequence viewport in the same place with and without a selection', () => {
+    open();
+    const top = () => viewport().getBoundingClientRect().top;
+    const idle = top();
+    expect(screen.getByTestId('selection-hint')).toBeTruthy();
+    fireEvent.pointerDown(viewport(), { clientX: 64, clientY: 5, pointerId: 1, button: 0 });
+    fireEvent.pointerMove(viewport(), { clientX: 64 + 10 * 7.8, clientY: 5, pointerId: 1 });
+    fireEvent.pointerUp(viewport(), { clientX: 64 + 10 * 7.8, clientY: 5, pointerId: 1 });
+    expect(screen.getByTestId('selection-bar')).toBeTruthy();
+    expect(screen.queryByTestId('selection-hint')).toBeNull();
+    expect(top()).toBe(idle);
   });
 });

@@ -114,7 +114,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
   const showTrans = !!frame || (mode === 'orfs' && orfs.length > 0);
   const groups = useMemo(() => groupSites(sites), [sites]);
   const cuts = useMemo(() => groups.map(g => ({ position: g.cutPosition, text: g.names.slice(0, 2).join('/'), bold: g.cutCount === 1, start: g.start, end: g.end })), [groups]);
-  const layoutAnnotations = useMemo<Annotation[]>(() => (showOrfs ? [...document.annotations, ...orfs.map(o => ({ id: o.id, name: `ORF ${o.lengthAa} aa`, type: 'ORF', color: '#14b8a6', location: o.location, qualifiers: {}, source: 'detected' as const }))] : document.annotations), [document.annotations, orfs, showOrfs]);
+  const layoutAnnotations = useMemo<Annotation[]>(() => (showOrfs || mode === 'orfs' ? [...document.annotations, ...orfs.map(o => ({ id: o.id, name: `ORF ${o.lengthAa} aa ${o.strand === 1 ? '→' : '←'}`, type: 'ORF', color: '#14b8a6', location: o.location, qualifiers: {}, source: 'detected' as const }))] : document.annotations), [document.annotations, orfs, showOrfs, mode]);
   const rows = useMemo(() => buildRows({ length: L, perRow, annotations: layoutAnnotations, cuts, codons }), [L, perRow, layoutAnnotations, cuts, codons]);
   const heights = useMemo(() => rows.map(r => rowHeight(r, showComplement, showTrans)), [rows, showComplement, showTrans]);
   const tops = useMemo(() => heights.reduce<number[]>((acc, _h, i) => (i ? [...acc, acc[i - 1]! + heights[i - 1]!] : [0]), []), [heights]);
@@ -130,6 +130,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
   const selStart = sel ? sel.start : Math.min(anchor, caret);
   const selEnd = sel ? sel.end : Math.max(anchor, caret);
   const hasRange = !!sel || anchor !== caret;
+  const selOrf = sel?.annotationId ? orfs.find(o => o.id === sel.annotationId) : undefined;
   const lo = sel && sel.start > sel.end ? sel.start : Math.min(selStart, selEnd);
   const hi = sel && sel.start > sel.end ? sel.end : Math.max(selStart, selEnd);
   const selected = ranges(hasRange ? { start: lo, end: hi } : undefined, L, circular);
@@ -167,6 +168,27 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
   function onPointerDown(event: JSX.TargetedPointerEvent<HTMLDivElement>) {
     if (event.button !== 0) return;
     focusInput();
+    {
+      const el = viewport.current!;
+      const rect = el.getBoundingClientRect();
+      const y = event.clientY - rect.top + el.scrollTop;
+      const r = rowAtOffset(tops, y);
+      const row = rows[r];
+      if (showTrans && row && mode === 'orfs') {
+        const transTop = tops[r]! + LINE * (1 + row.labelLevels + (showComplement ? 2 : 1));
+        if (y >= transTop && y < transTop + LINE) {
+          const pos = Math.min(L - 1, Math.max(0, posFromPointer(event) - 1));
+          const orf = orfs.filter(o => o.location.segments.some(sg => pos >= sg.start && pos < sg.end)).sort((a, b) => b.lengthAa - a.lengthAa)[0];
+          if (orf) {
+            const segs = orf.location.segments;
+            onSelect({ start: segs[0]!.start, end: segs[segs.length - 1]!.end, source: 'sequence', annotationId: orf.id });
+            setAnchor(segs[0]!.start); setCaret(segs[segs.length - 1]!.end);
+            say(`ORF selected: ${orf.lengthAa} aa on the ${orf.strand === 1 ? 'forward' : 'reverse'} strand. Ctrl+Shift+P or "Copy protein" copies it.`);
+            return;
+          }
+        }
+      }
+    }
     const bar = (event.target as HTMLElement).closest<HTMLElement>('[data-annotation-id]');
     if (bar) {
       const a = layoutAnnotations.find(x => x.id === bar.dataset.annotationId);
@@ -274,6 +296,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
       const k = key.toLowerCase();
       if (k === 'a') { event.preventDefault(); setRange(0, L); }
       else if (k === 'c' && event.shiftKey) { event.preventDefault(); void doCopy('reverse-complement'); }
+      else if (k === 'p' && event.shiftKey) { event.preventDefault(); void doCopy('protein'); }
       else if (k === 'f') { event.preventDefault(); findBox.current?.focus(); findBox.current?.select(); }
       else if (k === 'g') { event.preventDefault(); gotoBox.current?.focus(); gotoBox.current?.select(); }
       else if (k === 'z') { event.preventDefault(); if (event.shiftKey) onRedo(); else onUndo(); }
@@ -402,17 +425,21 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
         </div>
       </details>
     </div>
-    <p class="text-xs text-slate-600 dark:text-slate-400" aria-live="polite" data-testid="sequence-status">
+    <p class="flex h-6 items-center gap-2 text-xs text-slate-600 dark:text-slate-400" aria-live="polite" data-testid="sequence-status">
+      <span class="min-w-0 flex-1 truncate">
       {hasRange ? `${selText.length.toLocaleString()} bp selected (${lo + 1}–${hi || L})${selText && /^[ACGTRYSWKMBDHVN]+$/.test(selText) ? ` · ${(gcContent(selText) * 100).toFixed(1)}% GC` : ''}${selTm ? ` · Tm ${selTm.toFixed(1)} °C` : ''}` : `Caret before base ${caret + 1} of ${L.toLocaleString()}`}
       {frame ? ` · translating frame ${frame > 0 ? '+' : ''}${frame}` : showTrans ? ` · protein shown for ${orfs.length} ORF${orfs.length === 1 ? '' : 's'}` : ''}
       {editable ? ' · editing unlocked' : ' · editing locked'}
-      {toast && <strong class="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-100" role="status" data-testid="copy-toast">{toast}</strong>}
+</span>
+      {toast && <strong class="flex-none rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-100" role="status" data-testid="copy-toast">{toast}</strong>}
     </p>
-    {hasRange && <div role="toolbar" aria-label="Selection actions" data-testid="selection-bar" class="flex flex-wrap items-center gap-2 rounded-lg border border-accent-500/40 bg-sky-50 px-2 py-1.5 text-xs dark:bg-slate-800">
+    <div class="h-[2.75rem]">
+    {!hasRange && <p class="flex h-[2.75rem] items-center rounded-lg border border-dashed border-slate-300 px-3 text-xs text-slate-600 dark:border-slate-600 dark:text-slate-400" data-testid="selection-hint">Select bases to copy, translate or annotate them. Click the amino-acid row to select a whole ORF.</p>}
+    {hasRange && <div role="toolbar" aria-label="Selection actions" data-testid="selection-bar" class="flex h-[2.75rem] flex-nowrap items-center gap-2 overflow-x-auto whitespace-nowrap rounded-lg border border-accent-500/40 bg-sky-50 px-2 text-xs dark:bg-slate-800">
       <strong>{selText.length.toLocaleString()} bp</strong>
       <button type="button" class={BTN} onClick={() => void doCopy('dna')}>Copy</button>
-      <button type="button" class={BTN} onClick={() => void doCopy('reverse-complement')}>Copy reverse complement</button>
-      <button type="button" class={BTN} onClick={() => void doCopy('protein')}>Copy translation</button>
+      <button type="button" class={BTN} onClick={() => void doCopy('reverse-complement')}>Copy rev. comp.</button>
+      <button type="button" class={BTN} onClick={() => void doCopy('protein')}>{selOrf ? `Copy protein (${selOrf.lengthAa} aa)` : 'Copy translation'}</button>
       {onReverseComplement && <button type="button" class={BTN} disabled={!editable} title={editable ? '' : 'Unlock editing first'} onClick={() => onReverseComplement(lo, hi)}>Reverse-complement</button>}
       <button type="button" class={BTN} disabled={!editable} title={editable ? '' : 'Unlock editing first'} onClick={() => void edit(lo, hi, '', 'Delete selection')}>Delete</button>
       {onAddFeature && !naming && <button type="button" class={`${BTN} font-medium`} onClick={() => { setNaming(true); setFeatName(''); }}>Add feature…</button>}
@@ -422,6 +449,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
         <button type="submit" class={BTN}>Add</button><button type="button" class={BTN} onClick={() => setNaming(false)}>Cancel</button>
       </form>}
     </div>}
+    </div>
     {hint && <p role="alert" class="text-xs text-amber-700 dark:text-amber-400">{hint}</p>}
     <div ref={viewport} data-testid="plasmid-sequence-viewport"
       class="relative h-[min(34rem,62vh)] min-h-72 select-none overflow-auto rounded-lg border border-slate-200 bg-white font-mono outline-none focus-within:ring-2 focus-within:ring-accent-500 dark:border-slate-700 dark:bg-slate-900"
@@ -472,7 +500,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
         })}
       </div>
     </div>
-    <p class="text-xs text-slate-500 dark:text-slate-400">Drag to select (it scrolls at the edges), double-click a feature to select it, right-click for copy options, Shift+click or Shift+arrows to extend, Ctrl+C copies, Ctrl+Shift+C copies the reverse complement.</p>
+    <p class="text-xs text-slate-500 dark:text-slate-400">Drag to select (it scrolls at the edges), double-click a feature to select it, right-click for copy options, Shift+click or Shift+arrows to extend, Ctrl+C copies, Ctrl+Shift+C copies the reverse complement, Ctrl+Shift+P the protein. Click the amino-acid row to select an ORF.</p>
     {menu && <ContextMenu x={menu.x} y={menu.y} items={menu.items} label={menu.label} onClose={() => { setMenu(null); focusInput(); }} />}
   </section>;
 }
