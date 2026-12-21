@@ -405,7 +405,7 @@ describe('Plasmid Viewer tool view', () => {
   it('gives every circular keyboard target a visible focus treatment and lets ORFs select exact coordinates', () => {
     render(<CircularMap document={MAP_DOCUMENT} orfs={[MAP_ORF]} restrictionSites={[MAP_RESTRICTION_SITE]} onSelect={() => undefined} />);
 
-    const targets = screen.getAllByRole('button');
+    const targets = within(screen.getByRole('img', { name: 'Circular map of pUC19' })).getAllByRole('button');
     expect(targets).toHaveLength(5);
     expect(targets.every(target => target.getAttribute('class')?.includes('focus-visible:outline'))).toBe(true);
     expect(screen.getByRole('button', { name: /Predicted ORF.*101.*400/i })).toBeTruthy();
@@ -690,5 +690,25 @@ describe('Composed document workspace', () => {
     expect(exported).toContain('/note="First"');
     expect(exported).toContain('/note="Second"');
     expect(document.annotations[0]!.qualifiers.label).toEqual(['Imported annotation']);
+  });
+});
+
+describe('Map zoom', () => {
+  it('zooms the linear map in, shows the window, and fits again', () => {
+    render(<LinearMapHarness />);
+    const group = screen.getByRole('group', { name: 'Map zoom' });
+    const fit = within(group).getByRole('button', { name: 'Fit' }) as HTMLButtonElement;
+    expect(fit.disabled).toBe(true);
+    fireEvent.click(within(group).getByRole('button', { name: 'Zoom in' }));
+    expect(fit.disabled).toBe(false);
+    expect(screen.getByRole('slider', { name: 'Pan map' })).toBeTruthy();
+    fireEvent.click(fit);
+    expect(screen.queryByRole('slider', { name: 'Pan map' })).toBeNull();
+  });
+  it('zooms the circular map', () => {
+    render(<CircularMap document={MAP_DOCUMENT} onSelect={() => undefined} />);
+    const group = screen.getByRole('group', { name: 'Map zoom' });
+    fireEvent.click(within(group).getByRole('button', { name: 'Zoom in' }));
+    expect(group.textContent).toContain('1.3×');
   });
 });

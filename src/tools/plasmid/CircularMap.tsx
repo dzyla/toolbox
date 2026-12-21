@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useControllableFlag } from './controllable';
 import type { Annotation, PlasmidDocument } from '@/core/plasmid/model';
 import type { DocumentOrf, DocumentRestrictionSite } from '@/core/plasmid/analysis';
@@ -127,6 +128,33 @@ function selectionLabel(document: PlasmidDocument, selection?: Selection, custom
 export function CircularMap({ document, selection, onSelect, orfs = [], restrictionSites = [], showRestrictions: restrictionsProp, onShowRestrictionsChange, showOrfs: orfsProp, onShowOrfsChange, selectionLabel: customLabel, labelScale = 1, hideSelectionRail = false }: CircularMapProps) {
   const [showOrfs, toggleOrfs] = useControllableFlag(orfsProp, onShowOrfsChange, true);
   const [showRestrictions, toggleRestrictions] = useControllableFlag(restrictionsProp, onShowRestrictionsChange, true);
+  const [zoom, setZoom] = useState(1);
+  const pane = useRef<HTMLDivElement>(null);
+  const panDrag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const zoomBy = (factor: number, clientX?: number, clientY?: number) => {
+    const el = pane.current;
+    const next = Math.max(1, Math.min(6, +(zoom * factor).toFixed(3)));
+    if (!el || next === zoom) { setZoom(next); return; }
+    const rect = el.getBoundingClientRect();
+    const fx = ((clientX ?? rect.left + rect.width / 2) - rect.left + el.scrollLeft) / el.scrollWidth;
+    const fy = ((clientY ?? rect.top + rect.height / 2) - rect.top + el.scrollTop) / el.scrollHeight;
+    setZoom(next);
+    requestAnimationFrame(() => {
+      el.scrollLeft = fx * el.scrollWidth - (clientX ?? rect.left + rect.width / 2) + rect.left;
+      el.scrollTop = fy * el.scrollHeight - (clientY ?? rect.top + rect.height / 2) + rect.top;
+    });
+  };
+  useEffect(() => {
+    const el = pane.current;
+    if (!el) return;
+    const wheel = (event: WheelEvent) => {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      event.preventDefault();
+      zoomBy(event.deltaY < 0 ? 1.25 : 0.8, event.clientX, event.clientY);
+    };
+    el.addEventListener('wheel', wheel, { passive: false });
+    return () => el.removeEventListener('wheel', wheel);
+  });
   const length = document.sequence.length;
   const lanes = assignAnnotationLanes(document.annotations, length, document.topology);
   const laneCount = Math.max(1, ...Array.from(lanes.values()).map(lane => lane + 1));
@@ -166,12 +194,22 @@ export function CircularMap({ document, selection, onSelect, orfs = [], restrict
       <div class="min-w-0 rounded-xl border border-slate-200 bg-[#f8fafc] p-3 dark:border-slate-700 dark:bg-slate-950">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
           <span class="font-semibold text-[#172554] dark:text-slate-100">Circular annotation map</span>
-          <div class="flex gap-3">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="flex items-center gap-1.5" role="group" aria-label="Map zoom">
+              <button type="button" aria-label="Zoom out" class="rounded border border-slate-300 px-2 py-0.5 disabled:opacity-40 dark:border-slate-600" disabled={zoom <= 1} onClick={() => zoomBy(0.8)}>−</button>
+              <button type="button" aria-label="Zoom in" class="rounded border border-slate-300 px-2 py-0.5 disabled:opacity-40 dark:border-slate-600" disabled={zoom >= 6} onClick={() => zoomBy(1.25)}>+</button>
+              <button type="button" class="rounded border border-slate-300 px-2 py-0.5 disabled:opacity-40 dark:border-slate-600" disabled={zoom === 1} onClick={() => setZoom(1)}>Fit</button>
+              <span class="font-mono" aria-live="polite">{zoom.toFixed(1)}×</span>
+            </span>
             <label class="flex items-center gap-1.5"><input type="checkbox" checked={showRestrictions} onChange={toggleRestrictions} /> Restriction sites</label>
             <label class="flex items-center gap-1.5"><input type="checkbox" checked={showOrfs} onChange={toggleOrfs} /> Predicted ORFs</label>
           </div>
         </div>
-        <svg viewBox={`${-margin} 0 ${mapSize + 2 * margin} ${mapSize}`} class="mx-auto block w-full max-w-[980px] select-none" role="img" aria-label={`Circular map of ${document.name}`}>
+        <div ref={pane} tabIndex={zoom > 1 ? 0 : undefined} role={zoom > 1 ? 'group' : undefined} aria-label={zoom > 1 ? 'Zoomed circular map, scrollable' : undefined} class={`overflow-auto ${zoom > 1 ? 'max-h-[75vh] cursor-grab' : ''}`}
+          onPointerDown={e => { if (zoom <= 1 || (e.target as Element).closest('[role="button"]')) return; const el = e.currentTarget; panDrag.current = { x: e.clientX, y: e.clientY, left: el.scrollLeft, top: el.scrollTop }; el.setPointerCapture?.(e.pointerId); }}
+          onPointerMove={e => { const d = panDrag.current; if (!d) return; e.currentTarget.scrollLeft = d.left - (e.clientX - d.x); e.currentTarget.scrollTop = d.top - (e.clientY - d.y); }}
+          onPointerUp={() => { panDrag.current = null; }} onPointerCancel={() => { panDrag.current = null; }}>
+        <svg viewBox={`${-margin} 0 ${mapSize + 2 * margin} ${mapSize}`} style={{ width: `${zoom * 100}%`, maxWidth: `${980 * zoom}px` }} class="mx-auto block select-none" role="img" aria-label={`Circular map of ${document.name}`}>
           <circle cx={center} cy={center} r="166" fill="#fff" stroke="#cbd5e1" stroke-width="2" />
           <circle cx={center} cy={center} r="150" fill="none" stroke="#e2e8f0" stroke-width="12" />
 
@@ -239,6 +277,7 @@ export function CircularMap({ document, selection, onSelect, orfs = [], restrict
           <text x={center} y={center + 5} text-anchor="middle" font-size="12" font-family="monospace" fill={SLATE}>{length.toLocaleString()} bp</text>
           <text x={center} y={center + 27} text-anchor="middle" font-size="11" fill={SLATE}>{document.topology}</text>
         </svg>
+        </div>
       </div>
 
       {!hideSelectionRail && <aside data-testid="plasmid-selection" aria-live="polite" class="min-h-24 rounded-xl border border-[#cbd5e1] bg-white p-4 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900 2xl:w-60">
