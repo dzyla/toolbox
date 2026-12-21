@@ -2,6 +2,8 @@ import { useControllableFlag } from './controllable';
 import type { Annotation, PlasmidDocument } from '@/core/plasmid/model';
 import type { DocumentOrf, DocumentRestrictionSite } from '@/core/plasmid/analysis';
 import { annotationSegments, assignAnnotationLanes } from './map-layout';
+import { groupSites } from '@/core/plasmid/enzymes';
+import { layoutRimLabels, tickStep } from './rim-labels';
 import type { Selection } from './selection';
 
 export interface CircularMapProps {
@@ -94,6 +96,16 @@ function arcPath(center: number, start: number, end: number, length: number, inn
   return `M ${a.x} ${a.y} A ${inner} ${inner} 0 ${large} 1 ${b.x} ${b.y} L ${tip.x} ${tip.y} L ${c.x} ${c.y} A ${outer} ${outer} 0 ${large} 0 ${d.x} ${d.y} Z`;
 }
 
+/** Path along a circle (clockwise) for text; the lower half is drawn the other way round so letters stay upright. */
+function textArc(center: number, radius: number, start: number, end: number, length: number) {
+  const a = angleFor(start, length), b = angleFor(end, length);
+  const mid = (a + b) / 2;
+  const lower = Math.sin(mid) > 0; // SVG y grows downward: positive sine is the lower half
+  const p = (angle: number) => point(center, radius, angle);
+  const large = b - a > Math.PI ? 1 : 0;
+  return lower ? `M ${p(b).x} ${p(b).y} A ${radius} ${radius} 0 ${large} 0 ${p(a).x} ${p(a).y}` : `M ${p(a).x} ${p(a).y} A ${radius} ${radius} 0 ${large} 1 ${p(b).x} ${p(b).y}`;
+}
+
 function annotationColor(annotation: Annotation) {
   return annotation.color || (annotation.type.toLowerCase().includes('cds') ? COBALT : TEAL);
 }
@@ -123,6 +135,14 @@ export function CircularMap({ document, selection, onSelect, orfs = [], restrict
   const mapRadius = restrictionOuter + 30;
   const center = mapRadius + 20;
   const mapSize = center * 2;
+  const margin = 215;
+  const groups = groupSites(restrictionSites);
+  const rim = showRestrictions ? layoutRimLabels(
+    groups.map((g, i) => ({ id: String(i), angle: ((g.cutPosition / Math.max(1, length)) * TAU + TAU) % TAU, text: `${g.names.slice(0, 3).join(' · ')}${g.names.length > 3 ? ' …' : ''} (${(g.cutPosition + 1).toLocaleString()})` })),
+    { cx: center, cy: center, ringRadius: restrictionInner, labelRadius: restrictionOuter + 24, lineHeight: 15 },
+  ) : [];
+  const step = tickStep(length);
+  const ticks = Array.from({ length: Math.floor((length - 1) / step) + 1 }, (_, i) => i * step).filter(p => p < length);
   const status = selectionLabel(document, selection, customLabel);
   const rangeSegments = selection && !selection.annotationId && selection.start !== selection.end
     ? (selection.start < selection.end ? [{ start: selection.start, end: selection.end }] : [{ start: selection.start, end: length }, { start: 0, end: selection.end }].filter(part => part.end > part.start))
@@ -138,7 +158,7 @@ export function CircularMap({ document, selection, onSelect, orfs = [], restrict
   };
 
   return (
-    <section class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]" aria-label="Circular plasmid map workspace">
+    <section class="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_15rem]" aria-label="Circular plasmid map workspace">
       <div class="min-w-0 rounded-xl border border-slate-200 bg-[#f8fafc] p-3 dark:border-slate-700 dark:bg-slate-950">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
           <span class="font-semibold text-[#172554] dark:text-slate-100">Circular annotation map</span>
@@ -147,7 +167,7 @@ export function CircularMap({ document, selection, onSelect, orfs = [], restrict
             <label class="flex items-center gap-1.5"><input type="checkbox" checked={showOrfs} onChange={toggleOrfs} /> Predicted ORFs</label>
           </div>
         </div>
-        <svg viewBox={`0 0 ${mapSize} ${mapSize}`} class="mx-auto block w-full max-w-[620px] select-none" role="img" aria-label={`Circular map of ${document.name}`}>
+        <svg viewBox={`${-margin} 0 ${mapSize + 2 * margin} ${mapSize}`} class="mx-auto block w-full max-w-[980px] select-none" role="img" aria-label={`Circular map of ${document.name}`}>
           <circle cx={center} cy={center} r="166" fill="#fff" stroke="#cbd5e1" stroke-width="2" />
           <circle cx={center} cy={center} r="150" fill="none" stroke="#e2e8f0" stroke-width="12" />
 
@@ -166,6 +186,19 @@ export function CircularMap({ document, selection, onSelect, orfs = [], restrict
             );
           }))}
 
+          {document.annotations.map(annotation => {
+            const seg = [...annotationSegments(annotation)].sort((x, y) => (y.end - y.start) - (x.end - x.start))[0];
+            if (!seg) return null;
+            const arcPx = ((seg.end - seg.start) / Math.max(1, length)) * TAU * 128;
+            const name = annotation.name;
+            if (arcPx < name.length * 6 + 8) return null;
+            const id = `plasmid-arc-${annotation.id.replace(/[^A-Za-z0-9_-]/g, '_')}`;
+            return <g key={`label-${annotation.id}`} aria-hidden="true" pointer-events="none">
+              <path id={id} d={textArc(center, 128, seg.start, seg.end, length)} fill="none" />
+              <text font-size="11" font-weight="600" fill={annotationColor(annotation)}><textPath href={`#${id}`} startOffset="50%" text-anchor="middle">{name}</textPath></text>
+            </g>;
+          })}
+
           {showOrfs && orfs.flatMap(orf => orf.location.segments.map((segment, index) => {
             const range = displayRange(segment.start, segment.end, document.topology);
             const label = `Predicted ORF ${orf.frame > 0 ? `+${orf.frame}` : orf.frame}, ${range} bp, ${strandLabel(orf.strand)} strand`;
@@ -173,11 +206,23 @@ export function CircularMap({ document, selection, onSelect, orfs = [], restrict
             return <g key={`${orf.id}-${index}`} role="button" tabIndex={0} aria-label={label} onClick={selectOrf} onKeyDown={event => activate(event, selectOrf)} class={INTERACTIVE_CLASS}><path d={arcPath(center, segment.start, segment.end, length, orfInner, orfOuter, orf.strand)} fill={TEAL} opacity="0.72"><title>{label}</title></path></g>;
           }))}
 
-          {showRestrictions && restrictionSites.map(site => {
-            const angle = angleFor(site.cutPosition, length);
-            const inner = point(center, restrictionInner, angle);
-            const outer = point(center, restrictionOuter, angle);
-            return <g key={site.id} role="button" tabIndex={0} aria-label={`${site.enzyme}, cut at ${displayPosition(site.cutPosition)} bp`} onClick={() => onSelect({ start: site.start, end: site.end, source: 'analysis' })} onKeyDown={event => activate(event, () => onSelect({ start: site.start, end: site.end, source: 'analysis' }))} class={INTERACTIVE_CLASS}><line x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} stroke={SLATE} stroke-width="2" /><title>{site.enzyme} cut at {displayPosition(site.cutPosition)} bp</title></g>;
+          {ticks.map(position => {
+            const angle = angleFor(position, length);
+            const a = point(center, 166, angle), b = point(center, 160, angle), t = point(center, 150, angle);
+            return <g key={position} aria-hidden="true"><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={SLATE} stroke-width="1" /><text x={t.x} y={t.y} text-anchor="middle" dominant-baseline="middle" font-size="9" fill={SLATE}>{position === 0 ? '1' : position.toLocaleString()}</text></g>;
+          })}
+
+          {showRestrictions && groups.map((group, index) => {
+            const label = rim.find(l => l.id === String(index));
+            if (!label) return null;
+            const first = group.sites[0]!;
+            const selectSite = () => onSelect({ start: first.start, end: first.end, source: 'analysis' });
+            const unique = group.cutCount === 1;
+            return <g key={`${first.id}`} role="button" tabIndex={0} aria-label={`${group.names[0]}, cut at ${displayPosition(group.cutPosition)} bp`} onClick={selectSite} onKeyDown={event => activate(event, selectSite)} class={INTERACTIVE_CLASS}>
+              <polyline points={`${label.rim.x},${label.rim.y} ${label.elbow.x},${label.elbow.y} ${label.anchor.x - label.side * 4},${label.anchor.y}`} fill="none" stroke="#94a3b8" stroke-width="0.8" />
+              <text x={label.anchor.x} y={label.anchor.y} dominant-baseline="middle" text-anchor={label.side === 1 ? 'start' : 'end'} font-size="12.5" font-weight={unique ? 700 : 500} fill={INK}>{label.text}</text>
+              <title>{group.names.join(', ')} cut at {displayPosition(group.cutPosition)} bp{group.cutCount > 1 ? ` (${group.cutCount} sites)` : ' (unique)'}</title>
+            </g>;
           })}
 
           {selection && rangeSegments.length > 0 && <g role="img" aria-label={`Selected range ${displayRange(selection.start, selection.end, document.topology)} bp`}>
@@ -192,7 +237,7 @@ export function CircularMap({ document, selection, onSelect, orfs = [], restrict
         </svg>
       </div>
 
-      <aside data-testid="plasmid-selection" aria-live="polite" class="min-h-24 rounded-xl border border-[#cbd5e1] bg-white p-4 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900 lg:w-60">
+      <aside data-testid="plasmid-selection" aria-live="polite" class="min-h-24 rounded-xl border border-[#cbd5e1] bg-white p-4 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900 2xl:w-60">
         <p class="mb-2 text-xs font-semibold text-slate-600 dark:text-slate-400">Selection</p>
         <p class="font-semibold text-[#172554] dark:text-slate-100">{status.name}</p>
         <p class="mt-1 font-mono text-xs text-slate-600 dark:text-slate-400">{status.range}</p>

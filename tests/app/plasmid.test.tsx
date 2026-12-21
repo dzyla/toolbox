@@ -372,6 +372,16 @@ describe('Canonical sequence viewport', () => {
   });
 });
 
+
+/** Select bases first..last (1-based, inclusive) in the sequence editor with the pointer: press at the left edge of `first`, drag to the right edge of `last`. */
+function pickBases(first: number, last: number) {
+  const viewport = screen.getByTestId('plasmid-sequence-viewport');
+  const at = (boundary: number) => ({ clientX: 64 + boundary * 7.8 - viewport.scrollLeft, clientY: 5 - viewport.scrollTop, pointerId: 1, button: 0 });
+  fireEvent.pointerDown(viewport, at(first - 1));
+  fireEvent.pointerMove(viewport, at(last));
+  fireEvent.pointerUp(viewport, at(last));
+}
+
 describe('Plasmid Viewer tool view', () => {
   it('selects a canonical circular annotation with its one-based display coordinates', () => {
     render(<CircularMapHarness />);
@@ -450,7 +460,7 @@ describe('Plasmid Viewer tool view', () => {
     expect(screen.getByTestId('plasmid-sequence-viewport')).toBeTruthy();
 
     // Features Table
-    const tableBtn = screen.getByRole('tab', { name: /Annotations/ });
+    const tableBtn = screen.getByRole('tab', { name: /Features/ });
     fireEvent.click(tableBtn);
     expect(screen.getByRole('table', { name: 'Annotations' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /AmpR \(bla\)/ })).toBeTruthy();
@@ -475,10 +485,7 @@ describe('Plasmid Viewer tool view', () => {
     const seqBtn = screen.getByRole('tab', { name: /Sequence/ });
     fireEvent.click(seqBtn);
 
-    // Strands are labeled with 5' and 3'
-    expect(screen.getAllByText('5′').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('3′').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('aa').length).toBeGreaterThan(0);
+    expect(screen.getByTestId('sequence-status').textContent).toContain('translating frame +1');
 
     const viewport = screen.getByTestId('plasmid-sequence-viewport');
     const summary = screen.getByTestId('plasmid-orf-summary');
@@ -487,7 +494,7 @@ describe('Plasmid Viewer tool view', () => {
     const url = window.location.href;
     viewport.scrollTop = 180;
     viewport.scrollLeft = 65;
-    fireEvent.click(screen.getByLabelText('Base 2'));
+    pickBases(2, 2);
     expect(screen.getByTestId('plasmid-sequence-viewport')).toBe(viewport);
     expect(viewport.parentElement).toBe(parent);
     expect(viewport.scrollTop).toBe(180);
@@ -513,7 +520,7 @@ describe('Plasmid Viewer tool view', () => {
     route.value = { name: 'tool', toolId: 'plasmid' };
     render(<PlasmidView />);
     openText(IMPORTED_GENBANK);
-    fireEvent.click(screen.getByRole('tab', { name: 'Annotations' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Features' }));
     fireEvent.click(screen.getByRole('button', { name: /Imported annotation, 2–8/ }));
     fireEvent.input(screen.getByLabelText('Annotation name'), { target: { value: 'Renamed annotation' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save annotation' }));
@@ -530,7 +537,7 @@ describe('Composed document workspace', () => {
     const view = render(<PlasmidView />);
     openText(IMPORTED_GENBANK);
     fireEvent.click(screen.getByRole('tab', { name: 'Sequence' }));
-    fireEvent.click(screen.getByLabelText('Base 2'));
+    pickBases(2, 2);
     fireEvent.click(screen.getByRole('button', { name: 'Create annotation from selection' }));
     fireEvent.input(screen.getByLabelText('Annotation name'), { target: { value: 'Selected base' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save annotation' }));
@@ -543,7 +550,7 @@ describe('Composed document workspace', () => {
     view.unmount();
     render(<PlasmidView projectId={saved.id} />);
     expect(await screen.findByText(/Restored local project/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('tab', { name: 'Annotations' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Features' }));
     expect(screen.getByRole('button', { name: /Selected base, 2–2/ })).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement).disabled).toBe(true);
   });
@@ -600,7 +607,7 @@ describe('Composed document workspace', () => {
     try {
       render(<PlasmidView />);
       openText(IMPORTED_GENBANK);
-      fireEvent.click(screen.getByRole('tab', { name: 'Annotations' }));
+      fireEvent.click(screen.getByRole('tab', { name: 'Features' }));
       fireEvent.click(screen.getByRole('button', { name: /Imported annotation, 2–8/ }));
       fireEvent.input(screen.getByLabelText('Annotation name'), { target: { value: 'Current annotation' } });
       fireEvent.click(screen.getByRole('button', { name: 'Save annotation' }));
@@ -622,7 +629,7 @@ describe('Composed document workspace', () => {
       render(<PlasmidView />);
       openText(IMPORTED_GENBANK);
       fireEvent.click(screen.getByRole('tab', { name: 'Sequence' }));
-      fireEvent.click(screen.getByLabelText('Base 2'));
+      pickBases(2, 2);
       const url = window.location.href;
       fireEvent.click(screen.getByRole('button', { name: 'Copy summary' }));
       expect((await screen.findByLabelText(/Summary to copy/) as HTMLTextAreaElement).value).toBe('imported\n12 bp · circular\n1 annotations');
@@ -639,12 +646,12 @@ describe('Composed document workspace', () => {
     fireEvent.input(screen.getByLabelText('Minimum ORF size (aa)'), { target: { value: '1' } });
     fireEvent.click(screen.getByRole('tab', { name: 'Analysis' }));
     fireEvent.click(screen.getByRole('button', { name: 'Promote ORF 1 to CDS' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Annotations' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Features' }));
     expect(screen.getByRole('row', { name: /Predicted CDS/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Linear map' }));
     expect(screen.getAllByRole('button', { name: /Predicted ORF \+1/ }).length).toBeGreaterThan(0);
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Annotations' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Features' }));
     expect(screen.queryByRole('row', { name: /Predicted CDS/ })).toBeNull();
   });
 
@@ -655,7 +662,7 @@ describe('Composed document workspace', () => {
     fireEvent.change(screen.getByLabelText('Open sequence file'), { target: { files: [file] } });
     expect(await screen.findByText(/annotated.gbk/)).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Sequence' }));
-    fireEvent.click(screen.getByLabelText('Base 2'));
+    pickBases(2, 2);
     const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
     Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
     try {

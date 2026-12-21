@@ -166,7 +166,7 @@ export function findOrfs(seq: string, opts: OrfOptions = {}): Orf[] {
 }
 
 /* ---------- restriction sites ---------- */
-export interface Enzyme { name: string; site: string; /** [top, bottom] nt from site start to the cut, top-strand coordinates. */ cut: [number, number] }
+export interface Enzyme { name: string; site: string; suppliers?: string; optTempC?: number; inactTempC?: number; /** [top, bottom] nt from site start to the cut, top-strand coordinates. */ cut: [number, number] }
 export const ENZYMES: Enzyme[] = (enzymeJson as unknown as { enzymes: Enzyme[] }).enzymes;
 export function enzymeByName(name: string): Enzyme | undefined { return ENZYMES.find(e => e.name === name); }
 export type Overhang = "5'" | "3'" | 'blunt';

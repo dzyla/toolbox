@@ -68,3 +68,22 @@ export function redoWorkspace(state: WorkspaceState): WorkspaceState {
 }
 
 export { normalizeSelection };
+
+/** Document versions in order: every past state followed by the current one. */
+export function versionList(state: WorkspaceState): PlasmidDocument[] {
+  return [...state.history.past, state.document];
+}
+
+/** Jump to version `index` of `versionList`; later versions stay available to redo. */
+export function restoreVersion(state: WorkspaceState, index: number): WorkspaceState {
+  const all = versionList(state);
+  if (index < 0 || index >= all.length) return state;
+  const target = all[index]!;
+  const laterOnThisBranch = all.slice(index + 1).reverse(); // redo pops from the end, so nearest-later goes last
+  return {
+    ...state,
+    document: target,
+    selection: selectionForDocument(target, state.selection),
+    history: { past: all.slice(0, index), future: [...state.history.future, ...laterOnThisBranch] },
+  };
+}

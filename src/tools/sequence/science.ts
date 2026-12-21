@@ -10,7 +10,7 @@ export const SCIENCE: Science = {
   ],
   assumptions: [
     'Annotations are user-authored coordinate labels, not automatically inferred biological function or experimental evidence.',
-    'The sequence canvas is linear; use the Plasmid Viewer for circular maps, GenBank/SnapGene documents, and plasmid-specific feature analysis.',
+    'The sequence canvas is linear; use the Plasmid Editor for circular maps, GenBank/SnapGene documents, and plasmid-specific feature analysis.',
     'Protein values assume an unmodified linear polypeptide; calculated values do not establish a modification, fold, or biological activity.',
   ],
   references: [

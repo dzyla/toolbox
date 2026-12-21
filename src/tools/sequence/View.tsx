@@ -409,7 +409,7 @@ export default function SequenceView() {
               </a>
             ) : (
               <a class="font-semibold text-accent-700 hover:underline dark:text-accent-300" href={plasmidHref}>
-                Open sequence in Plasmid Viewer →
+                Open sequence in Plasmid Editor →
               </a>
             )}
           </div>

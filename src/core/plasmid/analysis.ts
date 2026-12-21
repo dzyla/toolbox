@@ -1,9 +1,5 @@
-import {
-  findORFs,
-  findRestrictionSites,
-  RESTRICTION_ENZYMES,
-  type RestrictionSite,
-} from './index';
+import { findORFs, type RestrictionSite } from './index';
+import { mapRestrictionSites } from './enzymes';
 import type { Annotation, PlasmidDocument } from './model';
 import type { Location } from './coordinates';
 
@@ -43,9 +39,6 @@ export interface DocumentRestrictionSite extends Omit<RestrictionSite, 'cutPosit
   location: Location;
 }
 
-function circularCoordinate(value: number, sequenceLength: number): number {
-  return ((value % sequenceLength) + sequenceLength) % sequenceLength;
-}
 
 function locationForRange(start: number, end: number, sequenceLength: number, fullCircle = false): Location {
   if (start > end || (fullCircle && start === end)) {
@@ -97,29 +90,9 @@ export function findDocumentOrfs(document: PlasmidDocument, options: FindDocumen
   });
 }
 
-/** Find restriction sites against document topology with canonical coordinates. */
+/** Find restriction sites of every commercial enzyme (REBASE) with canonical coordinates. */
 export function findDocumentRestrictionSites(document: PlasmidDocument): DocumentRestrictionSite[] {
-  const sequenceLength = document.sequence.length;
-  if (!sequenceLength) return [];
-
-  return findRestrictionSites(document.sequence, document.topology === 'circular').map(site => {
-    const enzyme = RESTRICTION_ENZYMES.find(candidate => candidate.enzyme === site.enzyme);
-    const start = circularCoordinate(site.cutPosition - (enzyme?.cutOffset ?? 0), sequenceLength);
-    const unwrappedEnd = start + site.recognitionSeq.length;
-    const crossesOrigin = document.topology === 'circular' && unwrappedEnd > sequenceLength;
-    const end = crossesOrigin ? unwrappedEnd - sequenceLength : unwrappedEnd;
-
-    return {
-      ...site,
-      cutPosition: site.cutPosition % sequenceLength,
-      start,
-      end,
-      crossesOrigin,
-      source: 'detected',
-      confidence: 'predicted',
-      location: locationForRange(start, end, sequenceLength),
-    };
-  });
+  return mapRestrictionSites(document).map(({ cutBottom: _cb, overhangLength: _ol, strand: _st, suppliers: _su, ...site }) => site);
 }
 
 /** Explicitly promote a derived ORF prediction to an editable CDS annotation. */

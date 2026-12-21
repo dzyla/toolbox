@@ -49,20 +49,23 @@ construct as a map and GenBank file. Designs follow the NEBuilder, Takara In-Fus
 ligation and NEBaseChanger rules and are checked against reference outputs from those
 tools; `docs/cloning-hub.md` states what is verified and where results differ.
 
-## Plasmid workspace
+## Plasmid editor
 
-The Plasmid Viewer & Map opens pasted raw DNA, FASTA, and GenBank records, plus
-FASTA, GenBank, and SnapGene sequence files. Projects saved from this workspace stay
-in the browser's local storage on the device; they are not uploaded or synchronized.
+The Plasmid Editor & Map opens pasted raw DNA, FASTA, and GenBank records, plus FASTA,
+GenBank, and SnapGene sequence files. Projects saved from this workspace stay in the
+browser's local storage on the device; they are not uploaded or synchronized.
 
-Select a base, range, annotation, ORF, or restriction site to keep the maps, sequence,
-and inspectors synchronized. Imported annotations remain an editable imported layer.
-Predicted ORFs are a separate analysis layer and become CDS annotations only when you
-explicitly promote them.
+- **Edit the sequence.** Unlock editing in the Sequence tab, then type bases, paste DNA, cut, delete, or use the Edit tab (insert DNA, insert a protein as a codon-optimized CDS, set the origin, reverse-complement a region or the whole plasmid, circular/linear). Features keep pointing at the same bases through every edit, including across the origin; undo, redo and a History tab restore any earlier version.
+- **Read it like a sequence file.** Both strands, translation in any frame or in the frame of the selected feature, feature bars, enzyme cut labels, a ruler, find on both strands, and a status line with length, GC and Tm of the selection.
+- **Restriction analysis.** The full REBASE commercial enzyme set (isoschizomers grouped), unique 6+ cutters on the maps by default, a filterable enzyme table, and a virtual digest with a schematic gel.
+- **Features and primers.** Detect exact short elements (tags, protease sites, promoters, sequencing primer sites), add primers by their 3'-anchored binding sites, and promote predicted ORFs to CDS annotations explicitly.
+- **Maps.** Circular map with leader-line enzyme labels that never overlap, feature names along the arcs and a bp scale; linear map; SVG export.
 
-Download the current document as GenBank or FASTA, and download the active circular or
-linear map as SVG. SnapGene files can be imported, but native SnapGene export is not
-available.
+Download the current document as GenBank or FASTA. SnapGene files can be imported, but native SnapGene export is not available.
+
+## Codon optimizer
+
+Back-translate a protein into DNA for E. coli, human, mouse, CHO, S. cerevisiae, Pichia, S. pombe, Drosophila, Sf9, C. elegans, zebrafish, Xenopus, Arabidopsis, tobacco or B. subtilis (Kazusa usage tables). Designs hold local GC limits, keep chosen restriction sites and motifs out on both strands, limit homopolymers and open the start region, and are offered as one highest-CAI design plus usage-matched variants to test. Every design is translated back and checked against the input.
 
 ## Citing
 See `CITATION.cff`; GitHub shows a "Cite this repository" button.

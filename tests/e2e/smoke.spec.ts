@@ -29,7 +29,7 @@ test('dark mode toggle persists', async ({ page }) => {
 
 test('plasmid workspace navigation keeps the sequence viewport stable while selecting a base', async ({ page }) => {
   await page.goto('/#/t/plasmid');
-  await expect(page.getByRole('heading', { name: /Plasmid Viewer & Map/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Plasmid Editor & Map/ })).toBeVisible();
   await expect(page.getByTestId('plasmid-orf-summary')).toHaveText('7 ORFs · 50.7% GC');
 
   await page.getByRole('tab', { name: 'Sequence', exact: true }).click();
@@ -38,11 +38,20 @@ test('plasmid workspace navigation keeps the sequence viewport stable while sele
   await viewport.evaluate(element => { element.scrollTop = 160; });
   await expect.poll(() => viewport.evaluate(element => element.scrollTop)).toBe(160);
 
-  const base = page.getByRole('button', { name: 'Base 1', exact: true });
-  await base.dispatchEvent('click');
-  await expect(base).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.getByText('1–1 bp · forward', { exact: true })).toBeVisible();
+  const box = await viewport.boundingBox();
+  await page.mouse.click(box!.x + 80, box!.y + 40);
+  await expect(page.getByTestId('sequence-status')).toContainText(/Caret before base|selected/);
   await expect.poll(() => viewport.evaluate(element => element.scrollTop)).toBe(160);
+
+  // Typing is refused while editing is locked and works after unlocking.
+  await page.keyboard.press('A');
+  await expect(page.getByRole('alert')).toContainText(/locked/i);
+  await page.getByRole('button', { name: 'Unlock editing' }).click();
+  await viewport.focus();
+  const before = await page.getByRole('heading', { level: 2 }).first().locator('xpath=following-sibling::p').textContent();
+  await page.keyboard.press('G');
+  const after = await page.getByRole('heading', { level: 2 }).first().locator('xpath=following-sibling::p').textContent();
+  expect(after).not.toBe(before);
 });
 
 test('service worker registers for offline use', async ({ page }) => {

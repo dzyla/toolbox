@@ -22,7 +22,7 @@ Backlog from the repo review. Tick items as they land.
 
 Guiding rule: each tool stays small and easy to use (one clear flow, example data, advanced options collapsed), and every result carries its formula, assumptions and references.
 
-Dropped: mass-spec deconvolution, SDS-PAGE/Western planning, MESF calibration, gRNA design, Golden Gate fidelity, codon optimisation, aggregation scoring, helical wheel, lab inventory/expiry (needs a database), grid-prep helper. Better secondary-structure prediction would need a protein language model; out of scope.
+Dropped: mass-spec deconvolution, SDS-PAGE/Western planning, MESF calibration, gRNA design, Golden Gate fidelity, aggregation scoring, helical wheel, lab inventory/expiry (needs a database), grid-prep helper. Better secondary-structure prediction would need a protein language model; out of scope.
 
 Status (2026-09-30):
 1. **Fitting**: done. Levenberg–Marquardt solver (`core/fitting/nls.ts`); Hill, Gompertz/logistic/Baranyi growth in the curve fit; analysis modes for global enzyme inhibition with AICc comparison + Morrison, ITC one-site, global SPR/BLI 1:1. Not done: ITC two-site/competition, SPR heterogeneous ligand / mass transport, Hill-type global fits.
@@ -32,6 +32,7 @@ Status (2026-09-30):
 5. **Study design / stats**: paired and one-way ANOVA power (exact noncentral t/F), Bland-Altman tool: done.
 6. **Sequence**: NJ tree + Newick in the identity-matrix tool, silent restriction-site finder: done.
 7. **Flow cytometry**: FCS parser, histogram/scatter, gates, statistics: done; arcsinh instead of logicle.
+8. **Codon optimizer** (2026-12-21, reversed from "dropped"): protein to DNA, `core/codon-opt`, tool `codon-opt`.
 
 ## Buffer tool v2 (2026-10-01)
 
@@ -68,3 +69,11 @@ Residuals fixed in the re-review (2026-10-01):
 1. Web Workers for MSA and fitting.
 2. Enzyme kinetics, then ITC / SPR fitting (reuse `core/fitting`, clear reference outputs for tests).
 3. Project backup export and data provenance.
+
+## Plasmid editor and codon optimizer (2026-12-21)
+
+- [x] Plasmid tool rebuilt as an editor: sequence editing with feature tracking and history, full REBASE enzyme map with isoschizomer grouping, virtual digest and gel, feature detection, primer binding, codon-optimized CDS insertion, leader-line circular map. GenBank is the exchange format (no `.dna` writer by decision).
+- [x] Codon optimizer tool with 15 hosts from Kazusa (`scripts/data/build-codon-usage-extra.py` regenerates `src/data/codon-usage-extra.json`).
+- [ ] Larger curated feature library (CMV, SV40, ori, common resistance genes) from a reviewed source rather than typed-in sequences.
+- [ ] Newer codon tables (CoCoPUTs) and a nearest-neighbour energy model for the start-region term.
+- [ ] Golden Gate / Gibson assembly actions inside the plasmid editor (they exist in the Cloning Hub).
