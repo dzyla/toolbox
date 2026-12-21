@@ -31,13 +31,20 @@ type TranslateMode = 'off' | 'selected' | Frame;
 const GUTTER = 64;
 const FONT = 13;
 const BASE_KEYS = /^[acgtnrykmswbdhv]$/i;
-/** Black or white, whichever reads better on a bar colour (WCAG contrast). */
-function textOn(background: string | undefined): string {
+const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const luminance = (rgb: number[]) => 0.2126 * lin(rgb[0]! / 255) + 0.7152 * lin(rgb[1]! / 255) + 0.0722 * lin(rgb[2]! / 255);
+/** Bar colours with text that always reaches WCAG AA (4.5:1): darkens a colour until white text passes when neither black nor white does. */
+function barColors(background: string | undefined): { background: string | undefined; color: string } {
   const m = /^#?([0-9a-f]{6})$/i.exec((background ?? '').trim());
-  if (!m) return '#0f172a';
-  const [r, g, b] = [0, 2, 4].map(i => { const c = parseInt(m[1]!.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }) as [number, number, number];
-  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.05 ? '#ffffff' : '#0f172a';
+  if (!m) return { background, color: '#0f172a' };
+  let rgb = [0, 2, 4].map(i => parseInt(m[1]!.slice(i, i + 2), 16));
+  for (let step = 0; step < 30; step++) {
+    const L = luminance(rgb) + 0.05;
+    if (L / 0.0585 >= 4.7) return { background: `rgb(${rgb.join(',')})`, color: '#0f172a' };
+    if (1.05 / L >= 4.7) return { background: `rgb(${rgb.join(',')})`, color: '#ffffff' };
+    rgb = rgb.map(c => Math.round(c * 0.92));
+  }
+  return { background: `rgb(${rgb.join(',')})`, color: '#ffffff' };
 }
 const BTN = 'rounded border border-slate-300 px-2 py-1 text-xs focus-visible:outline-2 disabled:opacity-40 dark:border-slate-600';
 
@@ -450,7 +457,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
                 const clip = arrowR ? 'polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%)' : arrowL ? 'polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%)' : undefined;
                 return <div key={`${b.id}-${b.col}`} data-annotation-id={b.id} title={`${b.name} · ${b.type} · ${b.col + row.start + 1}…${b.col + row.start + b.width}${b.contLeft || b.contRight ? ' (continues)' : ''} · ${b.strand === -1 ? 'reverse' : b.strand === 1 ? 'forward' : 'unstranded'}`} role="button" aria-label={`Feature ${b.name}`}
                   class="absolute cursor-pointer overflow-hidden whitespace-nowrap px-1 text-[10px] leading-[15px]"
-                  style={{ left: `${b.col * chW}px`, width: `${b.width * chW}px`, top: `${barY + b.lane * LINE}px`, height: '15px', background: b.color, color: textOn(b.color), clipPath: clip, textAlign: arrowL ? 'right' : 'left' }}>{b.name}</div>;
+                  style={{ left: `${b.col * chW}px`, width: `${b.width * chW}px`, top: `${barY + b.lane * LINE}px`, height: '15px', background: barColors(b.color).background, color: barColors(b.color).color, clipPath: clip, textAlign: arrowL ? 'right' : 'left' }}>{b.name}</div>;
               })}
             </div>
             <span class="sr-only">{`Bases ${row.start + 1} to ${row.start + n}`}</span>
