@@ -161,6 +161,7 @@ export default function PlasmidView({ projectId }: ToolProps) {
       onAddFeature={f => { try { commit(addAnnotation(document, { id: newId(), name: f.name, type: f.type, location: { segments: [{ start: f.start, end: f.end }], strand: f.strand }, qualifiers: {}, source: 'manual' }), `Add feature ${f.name}`); setNotice(`Added feature ${f.name}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not add the feature.'); } }}
       onReverseComplement={(start, end) => { try { commit(reverseComplementRange(document, start, end), `Reverse-complement ${start + 1}–${end}`); setNotice(`Reverse-complemented ${start + 1}–${end}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not reverse-complement.'); } }} />;
 
+  const inspector = <div class="max-h-[32rem] overflow-y-auto"><AnnotationInspector workspace={workspace} onWorkspaceChange={setWorkspace} orfs={orfs} /></div>;
   const tabClass = (on: boolean) => `rounded-lg px-3 py-1.5 text-sm focus-visible:outline-2 ${on ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`;
   return <section class="mx-auto max-w-[110rem] space-y-3 p-2 sm:p-4">
     <header class="flex flex-wrap items-baseline gap-x-4"><h1 class="text-xl font-bold sm:text-2xl">⭕ Plasmid Editor &amp; Map</h1><p class="text-sm text-slate-500 dark:text-slate-400">Edit, annotate, digest and export a plasmid. Everything stays on this device.</p></header>
@@ -185,10 +186,13 @@ export default function PlasmidView({ projectId }: ToolProps) {
         <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-600" onClick={detectNow}>Detect features</button>
       </div>
       <div class={split ? 'grid items-start gap-3 xl:grid-cols-2' : ''}>
-        {mapNode && <div ref={mapRef} class="min-w-0 select-none">{mapNode}</div>}
+        {mapNode && <div class={`min-w-0 space-y-3 ${split ? 'xl:sticky xl:top-2 xl:max-h-[calc(100vh-1rem)] xl:overflow-y-auto' : ''}`}>
+          <div ref={mapRef} class="min-w-0 select-none">{mapNode}</div>
+          {split && inspector}
+        </div>}
         {sequenceNode && <div class="min-w-0">{sequenceNode}</div>}
       </div>
-      <div class="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div class={`grid items-start gap-3 ${split ? '' : 'xl:grid-cols-[minmax(0,1fr)_320px]'}`}>
         <div class="min-w-0 space-y-3">
           <div class="flex flex-wrap gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
             <div role="tablist" aria-label="Plasmid panels" class="flex flex-wrap gap-2">
@@ -208,7 +212,7 @@ export default function PlasmidView({ projectId }: ToolProps) {
             {panel === 'Analysis' && <AnalysisPanel workspace={workspace} onWorkspaceChange={setWorkspace} orfs={orfs} restrictionSites={filteredSites} />}
           </div>}
         </div>
-        <div class="max-h-[40rem] overflow-y-auto"><AnnotationInspector workspace={workspace} onWorkspaceChange={setWorkspace} orfs={orfs} /></div>
+        {!split && inspector}
       </div>
     </div>
     <SciencePanel science={SCIENCE} />
