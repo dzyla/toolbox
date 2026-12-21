@@ -4,6 +4,7 @@ import type { Band, Lane, Plane } from '@/core/gel/types';
 import type { Project } from '@/lib/projects';
 import type { SourceInfo } from '@/lib/image';
 import type { LaneMeta } from './lane-meta';
+import type { LabelOverride } from '@/core/gel/labels';
 
 export const GEL_PROJECT_VERSION = 2;
 const PLANE_ASSET = 'plane.f32';
@@ -17,6 +18,8 @@ export interface GelProjectData {
   selectedLaneId: string;
   bandMap: Record<string, Band[]>;
   laneLabels: Record<string, string>;
+  /** Band labels the user moved, renamed or hid. Optional in older projects. */
+  labelOverrides?: Record<string, LabelOverride>;
   customMassMap: Record<string, number>;
   display: { showMwLabels: boolean; showLaneHeaders: boolean; stripLanePrefix: boolean; gelLayout: 'split' | 'stacked' };
   laneMeta: Record<string, LaneMeta>;
@@ -57,6 +60,21 @@ function validBand(b: unknown): b is Band {
   return isRecord(b) && typeof b.id === 'string' && isFiniteNumber(b.y0) && isFiniteNumber(b.y1);
 }
 
+function validOverrides(v: unknown): Record<string, LabelOverride> {
+  if (!isRecord(v)) return {};
+  const out: Record<string, LabelOverride> = {};
+  for (const [k, o] of Object.entries(v)) {
+    if (!isRecord(o)) continue;
+    const e: LabelOverride = {};
+    if (isFiniteNumber(o.dx)) e.dx = o.dx;
+    if (isFiniteNumber(o.dy)) e.dy = o.dy;
+    if (typeof o.text === 'string') e.text = o.text.slice(0, 40);
+    if (o.hidden === true) e.hidden = true;
+    if (Object.keys(e).length) out[k] = e;
+  }
+  return out;
+}
+
 /** Validate a stored gel project and decode its image. Throws a user-facing error when it is unusable. */
 export async function restoreGelProject(project: Project): Promise<{ plane: Plane; data: GelProjectData }> {
   const fail = (why: string) => new Error(`This gel project cannot be opened: ${why}.`);
@@ -83,6 +101,7 @@ export async function restoreGelProject(project: Project): Promise<{ plane: Plan
       selectedLaneId: typeof s.selectedLaneId === 'string' ? s.selectedLaneId : (s.lanes[0]?.id ?? ''),
       bandMap: s.bandMap as Record<string, Band[]>,
       laneLabels: strings(s.laneLabels) ? s.laneLabels as Record<string, string> : {},
+      labelOverrides: validOverrides(s.labelOverrides),
       customMassMap: numbers(s.customMassMap) ? s.customMassMap as Record<string, number> : {},
       display: {
         showMwLabels: display.showMwLabels !== false,

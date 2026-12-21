@@ -4,6 +4,8 @@ import type { LaneMeta } from '../lane-meta';
 import { useUrlState } from '@/lib/url-state';
 import { type Plane, type Lane, type Band } from '@/core/gel/types';
 import { DEFAULTS, migrateState, type State } from '../workspace-model';
+import type { LabelOverride } from '@/core/gel/labels';
+import type { AutoLadderResult } from '@/core/gel/auto';
 
 /** Link settings, image planes, lanes, bands, annotations, layout and canvas refs. */
 export function useGelCore() {
@@ -31,9 +33,14 @@ export function useGelCore() {
   const [showMwLabels, setShowMwLabels] = useState<boolean>(true);
   const [showLaneHeaders, setShowLaneHeaders] = useState<boolean>(true);
   const [stripLanePrefix, setStripLanePrefix] = useState<boolean>(false);
+  // Band labels the user moved, renamed or hid, keyed `${laneId}|${bandId}|size|mass`.
+  const [labelOverrides, setLabelOverrides] = useState<Record<string, LabelOverride>>({});
+  const [selectedLabelKey, setSelectedLabelKey] = useState<string>('');
+  // Outcome of the automatic ladder/lane identification, shown above the gel.
+  const [autoReport, setAutoReport] = useState<AutoLadderResult | null | 'none'>(null);
 
   // Layout & Zoom
-  const [gelLayout, setGelLayout] = useState<'split' | 'stacked'>('split');
+  const [gelLayout, setGelLayout] = useState<'split' | 'stacked'>('stacked');
   const [canvasZoom, setCanvasZoom] = useState<number>(100);
 
   // Keep the MW-calibration ladder lane valid. Lanes are regenerated (new ids) by load, crop,
@@ -123,6 +130,12 @@ export function useGelCore() {
     setShowLaneHeaders,
     stripLanePrefix,
     setStripLanePrefix,
+    labelOverrides,
+    setLabelOverrides,
+    selectedLabelKey,
+    autoReport,
+    setAutoReport,
+    setSelectedLabelKey,
     gelLayout,
     setGelLayout,
     canvasZoom,

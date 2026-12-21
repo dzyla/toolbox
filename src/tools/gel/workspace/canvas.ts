@@ -1,15 +1,15 @@
 import { useEffect } from 'preact/hooks';
-import { formatSize, formatMass } from '@/core/gel/calibration';
+import { drawLabelsOnCanvas } from '@/core/gel/labels';
 import { type Lane } from '@/core/gel/types';
-import { massFlagSuffix } from '../analysis';
-import type { GelCore, GelLadders, GelAnalysis, GelBands } from '../workspace';
+import type { GelCore, GelLadders, GelAnalysis, GelBands, GelLabels } from '../workspace';
 
 /** Canvas drawing and pointer interaction (lanes, bands, crop). */
-export function useGelCanvas(core: GelCore, ladders: GelLadders, analysis: GelAnalysis, bands: GelBands) {
+export function useGelCanvas(core: GelCore, ladders: GelLadders, analysis: GelAnalysis, bands: GelBands, labels: GelLabels) {
   const { bandMap, canvasRef, cropBox, cropStartRef, dragState, hasDraggedRef, isCropping, laneLabels, lanes, plane, printCanvasRef, s, set, setBandMap, setCanvasCursor, setCropBox, setDragState, setLanes, setSelectedLaneId, showLaneHeaders, showMwLabels } = core;
   const { activeLadder } = ladders;
-  const { allLanesAnalysis, calibration, massCalibration, selectedLane } = analysis;
+  const { allLanesAnalysis, calibration, selectedLane } = analysis;
   const { placeBandAt } = bands;
+  const { placedLabels, labelMarginPx } = labels;
   // Canvas helper: get gel pixel coordinates from mouse event
   function getCanvasCoords(e: MouseEvent): { x: number; y: number } {
     const canvas = canvasRef.current;
@@ -131,34 +131,6 @@ export function useGelCanvas(core: GelCore, ladders: GelLadders, analysis: GelAn
             ctx.fillStyle = '#10b981';
             ctx.fillText('Ref', l.x - half - 20, drawY + 3);
           }
-
-          // MW annotation text if calibrated
-          if (showMwLabels && calibration) {
-            const sz = band.sizeEst;
-            if (sz !== null) {
-              const text = formatSize(sz, activeLadder.kind);
-              ctx.font = 'bold 10px sans-serif';
-              ctx.fillStyle = isRef ? 'rgba(6, 78, 59, 0.85)' : 'rgba(0, 0, 0, 0.75)';
-              const txtW = ctx.measureText(text).width;
-              ctx.fillRect(l.x + half + 2, drawY - 7, txtW + 4, 14);
-              ctx.fillStyle = '#ffffff';
-              ctx.fillText(text, l.x + half + 4, drawY + 4);
-            }
-          }
-
-          // Mass annotation text if calibrated
-          if (s.showMassLabels && massCalibration) {
-            const ms = band.massEst;
-            if (ms !== null) {
-              const text = formatMass(ms, massCalibration.unit) + massFlagSuffix(band.massFlags);
-              ctx.font = 'bold 9px sans-serif';
-              ctx.fillStyle = 'rgba(5, 150, 105, 0.85)';
-              const txtW = ctx.measureText(text).width;
-              ctx.fillRect(l.x - half - txtW - 6, drawY - 7, txtW + 4, 14);
-              ctx.fillStyle = '#ffffff';
-              ctx.fillText(text, l.x - half - txtW - 4, drawY + 4);
-            }
-          }
         }
       });
 
@@ -202,12 +174,17 @@ export function useGelCanvas(core: GelCore, ladders: GelLadders, analysis: GelAn
     const src = canvasRef.current;
     const dst = printCanvasRef.current;
     if (!src || !dst || !plane) return;
-    dst.width = src.width;
+    // The print copy carries the labels too (they are an overlay on screen), with room for the margin ones.
+    dst.width = src.width + 2 * labelMarginPx;
     dst.height = src.height;
     const ctx = dst.getContext('2d');
     if (!ctx) return;
-    ctx.drawImage(src, 0, 0);
-  }, [plane, lanes, selectedLane, allLanesAnalysis, s.brightness, s.contrast, s.invertDisplay, s.minClip, s.maxClip, s.gamma, s.ladderLaneId, calibration, activeLadder, isCropping, cropBox, laneLabels, showMwLabels, showLaneHeaders]);
+    ctx.drawImage(src, labelMarginPx, 0);
+    ctx.save();
+    ctx.translate(labelMarginPx, 0);
+    drawLabelsOnCanvas(ctx, placedLabels);
+    ctx.restore();
+  }, [plane, lanes, selectedLane, allLanesAnalysis, s.brightness, s.contrast, s.invertDisplay, s.minClip, s.maxClip, s.gamma, s.ladderLaneId, calibration, activeLadder, isCropping, cropBox, laneLabels, showMwLabels, showLaneHeaders, placedLabels, labelMarginPx]);
 
   // Mouse Interaction: Shift-click to add line, narrow border hitbox to resize, whole body to move
   function handleMouseDown(e: MouseEvent) {

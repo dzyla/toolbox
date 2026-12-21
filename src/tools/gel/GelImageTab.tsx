@@ -1,5 +1,7 @@
 import { formatSize } from '@/core/gel/calibration';
 import type { GelWorkspace } from './workspace';
+import { LabelOverlay, LabelBar } from './LabelOverlay';
+import { AutoBanner } from './AutoBanner';
 
 /** Gel tab: annotated gel canvas and the densitometry profile of the selected lane. */
 export function GelImageTab({ g }: { g: GelWorkspace }) {
@@ -30,9 +32,7 @@ export function GelImageTab({ g }: { g: GelWorkspace }) {
     setGelLayout,
     setLadderSizeMap,
     setShowLaneHeaders,
-    setShowMwLabels,
     showLaneHeaders,
-    showMwLabels,
   } = g;
   return (
     <div
@@ -100,15 +100,6 @@ export function GelImageTab({ g }: { g: GelWorkspace }) {
               />
               Headers
             </label>
-            <label class="flex items-center gap-1 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={showMwLabels}
-                onChange={e => setShowMwLabels((e.target as HTMLInputElement).checked)}
-                class="rounded"
-              />
-              MW Tags
-            </label>
           </div>
         </div>
 
@@ -123,20 +114,23 @@ export function GelImageTab({ g }: { g: GelWorkspace }) {
           )}
         </div>
 
-        <div class="overflow-auto max-h-[850px] border border-slate-200 rounded-xl dark:border-slate-800 flex justify-center bg-slate-950/5 p-2">
-          <canvas
-            ref={canvasRef}
-            onMouseDown={handleMouseDown}
-            onMouseMove={handleMouseMove}
-            onMouseUp={handleMouseUp}
-            style={{
-              cursor: canvasCursor,
-              width: canvasZoom !== 100 ? `${canvasZoom}%` : undefined,
-              maxWidth: canvasZoom > 100 ? `${canvasZoom}%` : '100%',
-            }}
-            class="h-auto block select-none rounded shadow-2xs"
-            title="Click or drag lanes. Shift+Click to add band, Ctrl+click to remove."
-          />
+        <AutoBanner g={g} />
+        <LabelBar g={g} />
+        <div class="overflow-auto max-h-[850px] border border-slate-200 rounded-xl dark:border-slate-800 bg-slate-950/5 p-2" tabIndex={0} role="group" aria-label="Gel image">
+          <div class="mx-auto relative" style={{ width: canvasZoom !== 100 ? `${canvasZoom}%` : '100%', maxWidth: canvasZoom > 100 ? undefined : '100%' }}>
+            <div class="relative" style={{ margin: plane ? `0 ${(g.labelMarginPx / (plane.width + 2 * g.labelMarginPx)) * 100}%` : undefined }}>
+              <canvas
+                ref={canvasRef}
+                onMouseDown={handleMouseDown}
+                onMouseMove={handleMouseMove}
+                onMouseUp={handleMouseUp}
+                style={{ cursor: canvasCursor }}
+                class="h-auto block select-none rounded shadow-2xs w-full"
+                title="Click or drag lanes. Shift+Click to add band, Ctrl+click to remove."
+              />
+              <LabelOverlay g={g} />
+            </div>
+          </div>
         </div>
       </div>
 

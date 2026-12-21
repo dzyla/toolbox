@@ -5,13 +5,39 @@ import { demoGel } from '@/core/gel/synthetic';
 import { autoLanes, equalLanes } from '@/core/gel/lanes';
 import { detectPolarity } from '@/core/gel/quant';
 import { transformPlane, withPendingDeskew, type Geometry } from '@/core/gel/transform';
-import type { GelCore, GelAnalysis, GelProject } from '../workspace';
+import { detectLadder } from '@/core/gel/auto';
+import type { Plane, Lane, Polarity } from '@/core/gel/types';
+import type { GelCore, GelAnalysis, GelProject, GelLadders } from '../workspace';
 
 /** Image loading (demo, upload) and orientation/crop transforms. */
-export function useGelImage(core: GelCore, analysis: GelAnalysis, projectApi: GelProject) {
+export function useGelImage(core: GelCore, analysis: GelAnalysis, projectApi: GelProject, ladders: GelLadders) {
   const { basePlane, cropBox, deskewAngle, lanes, originalPlane, plane, set, setBandMap, setBasePlane, setCropBox, setCustomMassMap, setLadderSizeMap, setLaneMeta, setDeskewAngle, setImageError, setImageName, setIsCropping, setLanes, setOriginalPlane, setPlane, setSelectedLaneId, setSourceInfo, setAppliedTransforms } = core;
   const { cropSuggestion } = analysis;
   const { project } = projectApi;
+  const { allLadders } = ladders;
+
+  /** Identify the ladder lane and preset on its own. Leaves the current choice alone when nothing fits. */
+  function autoIdentifyLadder(p: Plane, laneList: Lane[], pol: Polarity) {
+    const r = detectLadder(p, laneList, pol, allLadders);
+    if (r && r.confidence !== 'low') {
+      core.setAutoReport(r);
+      set({ ladderLaneId: r.laneId, ladderId: r.ladderId });
+    } else {
+      core.setAutoReport('none');
+    }
+  }
+  function handleAutoAnalyze() {
+    if (!plane) return;
+    const pol = detectPolarity(plane);
+    const detected = autoLanes(plane, { x: 0, y: 0, w: plane.width, h: plane.height }, pol);
+    if (detected.length === 0) { core.setAutoReport('none'); return; }
+    set({ polarity: pol, refBandId: '' });
+    setLanes(detected);
+    setBandMap({}); setLadderSizeMap({}); setLaneMeta({});
+    setSelectedLaneId(detected[0]!.id);
+    set({ ladderLaneId: detected[0]!.id });
+    autoIdentifyLadder(plane, detected, pol);
+  }
 
   // Load demo gel on initial mount
   useEffect(() => {
@@ -26,6 +52,7 @@ export function useGelImage(core: GelCore, analysis: GelAnalysis, projectApi: Ge
     setBasePlane(demo.plane);
     setPlane(demo.plane);
     setImageName('demo_gel.png');
+    core.setLabelOverrides({});
     setSourceInfo({ format: 'demo', bitDepth: 32, lossy: false, rescaled: false });
     setAppliedTransforms([]);
     setLadderSizeMap({});
@@ -44,6 +71,7 @@ export function useGelImage(core: GelCore, analysis: GelAnalysis, projectApi: Ge
       setSelectedLaneId(initialLanes[0]!.id);
       set({ ladderLaneId: initialLanes[0]!.id });
     }
+    autoIdentifyLadder(demo.plane, initialLanes, detectedPolarity);
   }
 
   async function handleFileUpload(file: File) {
@@ -74,6 +102,8 @@ export function useGelImage(core: GelCore, analysis: GelAnalysis, projectApi: Ge
         setSelectedLaneId(detected[0]!.id);
         set({ ladderLaneId: detected[0]!.id });
       }
+      core.setLabelOverrides({});
+      autoIdentifyLadder(newPlane, detected, pol);
     } catch (err) {
       setImageError(importErrorMessage(err, file.name));
     }
@@ -217,6 +247,7 @@ export function useGelImage(core: GelCore, analysis: GelAnalysis, projectApi: Ge
 
   return {
     loadDemo,
+    handleAutoAnalyze,
     handleFileUpload,
     applyRotation,
     applyFlip,

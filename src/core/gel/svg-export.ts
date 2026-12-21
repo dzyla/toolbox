@@ -3,6 +3,7 @@
  * labels, title and method note — as real vector text, per the rebuild spec (section 6).
  * Pure module: no DOM. Rasterisation of the plane to a PNG data URL happens in the tool. */
 import type { Lane } from './types';
+import { labelExtent, labelsToSvg, type PlacedLabel } from './labels';
 
 export interface DisplayTransform {
   brightness: number;
@@ -65,6 +66,8 @@ export interface GelSvgInput {
   showMwLabels?: boolean;
   showMassLabels?: boolean;
   bands?: BandAnnotation[];
+  /** Laid-out band labels (positions already include the user's moves). When given they replace the per-band size/mass text. */
+  labels?: PlacedLabel[];
   title?: string;
   subtitle?: string;
   footnote?: string;
@@ -93,26 +96,29 @@ export function buildGelSvg(input: GelSvgInput): string {
   const showMwLabels = input.showMwLabels ?? true;
   const showMassLabels = input.showMassLabels ?? false;
   const bands = input.bands ?? [];
+  const placed = input.labels;
+  const ext = placed ? labelExtent(placed, width) : { left: 0, right: 0 };
+  const totalW = width + HEADER_H + 24 + ext.left + ext.right;
 
   const parts: string[] = [];
   parts.push(
     `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ` +
-    `width="${width + HEADER_H + 24}" height="${height + HEADER_H + (input.footnote ? FOOTNOTE_H : 0)}" ` +
-    `viewBox="0 0 ${width + HEADER_H + 24} ${height + HEADER_H + (input.footnote ? FOOTNOTE_H : 0)}" font-family="${FONT}">`,
+    `width="${totalW}" height="${height + HEADER_H + (input.footnote ? FOOTNOTE_H : 0)}" ` +
+    `viewBox="0 0 ${totalW} ${height + HEADER_H + (input.footnote ? FOOTNOTE_H : 0)}" font-family="${FONT}">`,
   );
   parts.push(`<rect width="100%" height="100%" fill="#ffffff"/>`);
 
   // Header band
   const title = input.title?.trim() || 'Gel export';
   const subtitle = input.subtitle || '';
-  parts.push(`<rect x="0" y="0" width="${width + HEADER_H + 24}" height="${HEADER_H}" fill="#0f172a"/>`);
+  parts.push(`<rect x="0" y="0" width="${totalW}" height="${HEADER_H}" fill="#0f172a"/>`);
   parts.push(`<text x="16" y="26" font-size="16" font-weight="bold" fill="#f8fafc">${esc(title)}</text>`);
   if (subtitle) {
     parts.push(`<text x="16" y="46" font-size="11" fill="#94a3b8">${esc(subtitle)}</text>`);
   }
 
   // Embedded raster image, offset under the header and to the right of the MW gutter
-  const imgX = HEADER_H;
+  const imgX = HEADER_H + ext.left;
   const imgY = HEADER_H;
   parts.push(
     `<image x="${imgX}" y="${imgY}" width="${width}" height="${height}" ` +
@@ -154,18 +160,20 @@ export function buildGelSvg(input: GelSvgInput): string {
     parts.push(`<circle cx="${imgX + lane.x}" cy="${y}" r="2.5" fill="#334155"/>`);
 
     // Size label on the right
-    if (showMwLabels && b.sizeText) {
+    if (!placed && showMwLabels && b.sizeText) {
       const tw = estimateTextWidth(b.sizeText, 10);
       parts.push(`<rect x="${imgX + lane.x + half + 2}" y="${y - 7}" width="${tw + 4}" height="14" fill="rgba(15,23,42,0.75)"/>`);
       parts.push(`<text x="${imgX + lane.x + half + 4}" y="${y + 4}" font-size="10" font-weight="bold" fill="#ffffff">${esc(b.sizeText)}</text>`);
     }
     // Mass label on the left
-    if (showMassLabels && b.massText) {
+    if (!placed && showMassLabels && b.massText) {
       const tw = estimateTextWidth(b.massText, 9);
       parts.push(`<rect x="${imgX + lane.x - half - tw - 6}" y="${y - 7}" width="${tw + 4}" height="14" fill="rgba(5,150,105,0.85)"/>`);
       parts.push(`<text x="${imgX + lane.x - half - 4}" y="${y + 4}" font-size="9" font-weight="bold" fill="#ffffff" text-anchor="end">${esc(b.massText)}</text>`);
     }
   }
+
+  if (placed) parts.push(labelsToSvg(placed, imgX, imgY));
 
   // Footnote (method note so the number never travels without its method)
   if (input.footnote) {

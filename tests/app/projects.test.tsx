@@ -17,6 +17,7 @@ const gelData = {
   selectedLaneId: 'l1',
   bandMap: { l1: [{ id: 'b1', y0: 0, y1: 1, peakY: 0.5, manual: true }] },
   laneLabels: { l1: 'Lysate' },
+  labelOverrides: { 'l1|b1|size': { dx: 12, dy: -8 } },
   customMassMap: { b1: 250 },
   display: { showMwLabels: false, showLaneHeaders: true, stripLanePrefix: true, gelLayout: 'stacked' as const },
   settings: { polarity: 'light', prominence: 0.1 },

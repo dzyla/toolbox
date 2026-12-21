@@ -8,7 +8,7 @@ import { DEFAULTS } from '../workspace-model';
 
 /** Save/restore of gel projects (/p/:id). */
 export function useGelProject(projectId: string | undefined, core: GelCore) {
-  const { bandMap, canvasRef, customMassMap, gelLayout, gelTitle, imageName, laneLabels, lanes, plane, selectedLaneId, laneMeta, ladderSizeMap, sourceInfo, appliedTransforms, deskewAngle, setLaneMeta, setBandMap, setLadderSizeMap, setBasePlane, setCropBox, setCustomMassMap, setDeskewAngle, setGelLayout, setGelTitle, setImageError, setImageName, setIsCropping, setLaneLabels, setLanes, setOriginalPlane, setPlane, setSelectedLaneId, setShowLaneHeaders, setShowMwLabels, setStripLanePrefix, setSourceInfo, setAppliedTransforms, showLaneHeaders, showMwLabels, stateSig, stripLanePrefix } = core;
+  const { labelOverrides, setLabelOverrides, setSelectedLabelKey, bandMap, canvasRef, customMassMap, gelLayout, gelTitle, imageName, laneLabels, lanes, plane, selectedLaneId, laneMeta, ladderSizeMap, sourceInfo, appliedTransforms, deskewAngle, setLaneMeta, setBandMap, setLadderSizeMap, setBasePlane, setCropBox, setCustomMassMap, setDeskewAngle, setGelLayout, setGelTitle, setImageError, setImageName, setIsCropping, setLaneLabels, setLanes, setOriginalPlane, setPlane, setSelectedLaneId, setShowLaneHeaders, setShowMwLabels, setStripLanePrefix, setSourceInfo, setAppliedTransforms, showLaneHeaders, showMwLabels, stateSig, stripLanePrefix } = core;
 
   // Saved projects: restore from /p/:id and save the working image + annotations on this device.
   const project = useToolProject('gel', projectId, async stored => {
@@ -26,6 +26,8 @@ export function useGelProject(projectId: string | undefined, core: GelCore) {
     setBandMap(data.bandMap);
     setLadderSizeMap(data.ladderSizeMap);
     setLaneLabels(data.laneLabels);
+    setLabelOverrides(data.labelOverrides ?? {});
+    setSelectedLabelKey('');
     setCustomMassMap(data.customMassMap);
     setSourceInfo(data.sourceInfo);
     setAppliedTransforms(data.appliedTransforms);
@@ -42,7 +44,7 @@ export function useGelProject(projectId: string | undefined, core: GelCore) {
     let snapshot;
     try {
       snapshot = gelProjectSnapshot(plane, {
-        imageName, gelTitle, lanes, selectedLaneId, bandMap, laneLabels, customMassMap,
+        imageName, gelTitle, lanes, selectedLaneId, bandMap, laneLabels, labelOverrides, customMassMap,
         laneMeta, ladderSizeMap, sourceInfo, appliedTransforms: withPendingDeskew(appliedTransforms, deskewAngle),
         display: { showMwLabels, showLaneHeaders, stripLanePrefix, gelLayout },
         settings: { ...stateSig.value },

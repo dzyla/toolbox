@@ -1,15 +1,17 @@
 import { downloadText, downloadBlob, toCsv } from '@/lib/export';
 import { formatSize, formatMass } from '@/core/gel/calibration';
 import { massFlagSuffix } from '../analysis';
+import { drawLabelsOnCanvas, labelExtent } from '@/core/gel/labels';
 import { applyDisplayTransform, buildGelSvg, type BandAnnotation } from '@/core/gel/svg-export';
 import { laneRole } from '../lane-meta';
 import { tidyRows, groupSummaryRows, calibrationRows, methodsText } from '../export-tables';
-import type { GelCore, GelLadders, GelAnalysis, GelGroups } from '../workspace';
+import type { GelCore, GelLadders, GelAnalysis, GelGroups, GelLabels } from '../workspace';
 
 /** Annotated image, SVG, print and CSV exports. */
-export function useGelExports(core: GelCore, ladders: GelLadders, analysis: GelAnalysis, groups: GelGroups) {
+export function useGelExports(core: GelCore, ladders: GelLadders, analysis: GelAnalysis, groups: GelGroups, labels: GelLabels) {
   const { canvasRef, gelTitle, imageName, laneLabels, lanes, plane, s, showLaneHeaders, showMwLabels, stripLanePrefix } = core;
   const { activeLadder } = ladders;
+  const { placedLabels } = labels;
   const { allLanesAnalysis, calibration, massCalibration, selectedLane } = analysis;
 
   // Export Annotated Gel Image
@@ -17,12 +19,15 @@ export function useGelExports(core: GelCore, ladders: GelLadders, analysis: GelA
     if (!plane) return;
     const exportCanvas = document.createElement('canvas');
     const headerHeight = 50;
-    exportCanvas.width = plane.width;
+    const ext = labelExtent(placedLabels, plane.width);
+    exportCanvas.width = plane.width + ext.left + ext.right;
     exportCanvas.height = plane.height + headerHeight;
     const ctx = exportCanvas.getContext('2d');
     if (!ctx) return;
 
     // Background banner
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, headerHeight, exportCanvas.width, plane.height);
     ctx.fillStyle = '#0f172a';
     ctx.fillRect(0, 0, exportCanvas.width, headerHeight);
 
@@ -36,8 +41,12 @@ export function useGelExports(core: GelCore, ladders: GelLadders, analysis: GelA
 
     // Draw gel image below header
     if (canvasRef.current) {
-      ctx.drawImage(canvasRef.current, 0, headerHeight);
+      ctx.drawImage(canvasRef.current, ext.left, headerHeight);
     }
+    ctx.save();
+    ctx.translate(ext.left, headerHeight);
+    drawLabelsOnCanvas(ctx, placedLabels);
+    ctx.restore();
 
     exportCanvas.toBlob((blob) => {
       if (blob) {
@@ -111,6 +120,7 @@ export function useGelExports(core: GelCore, ladders: GelLadders, analysis: GelA
       showMwLabels,
       showMassLabels: s.showMassLabels,
       bands: resolvedBands(),
+      labels: placedLabels,
       title: gelTitle,
       subtitle,
       footnote: `Quantification: raw-pixel densitometry with ${s.bgMethod} baseline; ${method} ladder calibration (${s.calibMethod}); compare bands within one gel only.`,
