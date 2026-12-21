@@ -20,20 +20,21 @@ import { SequenceEditor } from './SequenceEditor';
 import { EnzymePanel, FeaturePanel, PrimerPanel, EditPanel, HistoryPanel, labelVersion, type EditRequest, type SiteFilter } from './Panels';
 import { AnnotationTable } from './AnnotationTable';
 import { AnnotationInspector } from './AnnotationInspector';
+import { CheckPanel } from './CheckPanel';
 import { AnalysisPanel } from './AnalysisPanel';
 import { SCIENCE } from './science';
 import { restoreDocument } from './restore';
 
 const VIEWS = ['Split view', 'Circular map', 'Linear map', 'Sequence'] as const;
 type View = typeof VIEWS[number];
-const PANELS = ['Features', 'Enzymes', 'Primers', 'Edit', 'Analysis', 'History'] as const;
+const PANELS = ['Check', 'Features', 'Enzymes', 'Primers', 'Edit', 'Analysis', 'History'] as const;
 type Panel = typeof PANELS[number];
 
 export default function PlasmidView({ projectId }: ToolProps) {
   const [workspace, setWorkspace] = useState(() => initialWorkspace(legacyPlasmidToDocument(PRESET_PLASMIDS[0]!)));
   const [view, setView] = useState<View>('Split view');
   const [splitMap, setSplitMap] = useState<'circular' | 'linear'>('circular');
-  const [panel, setPanel] = useState<Panel | null>(null);
+  const [panel, setPanel] = useState<Panel | null>('Check');
   const [autoAnnotate, setAutoAnnotate] = useState(true);
   const [localProjectId, setLocalProjectId] = useState<string | undefined>();
   const [notice, setNotice] = useState('');
@@ -161,7 +162,7 @@ export default function PlasmidView({ projectId }: ToolProps) {
       onAddFeature={f => { try { commit(addAnnotation(document, { id: newId(), name: f.name, type: f.type, location: { segments: [{ start: f.start, end: f.end }], strand: f.strand }, qualifiers: {}, source: 'manual' }), `Add feature ${f.name}`); setNotice(`Added feature ${f.name}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not add the feature.'); } }}
       onReverseComplement={(start, end) => { try { commit(reverseComplementRange(document, start, end), `Reverse-complement ${start + 1}–${end}`); setNotice(`Reverse-complemented ${start + 1}–${end}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not reverse-complement.'); } }} />;
 
-  const inspector = <div class="max-h-[32rem] overflow-y-auto"><AnnotationInspector workspace={workspace} onWorkspaceChange={setWorkspace} orfs={orfs} /></div>;
+  const inspector = <div class="max-h-[32rem] overflow-y-auto" tabIndex={0} role="group" aria-label="Feature details"><AnnotationInspector workspace={workspace} onWorkspaceChange={setWorkspace} orfs={orfs} /></div>;
   const tabClass = (on: boolean) => `rounded-lg px-3 py-1.5 text-sm focus-visible:outline-2 ${on ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`;
   return <section class="mx-auto max-w-[110rem] space-y-3 p-2 sm:p-4">
     <header class="flex flex-wrap items-baseline gap-x-4"><h1 class="text-xl font-bold sm:text-2xl">⭕ Plasmid Editor &amp; Map</h1><p class="text-sm text-slate-500 dark:text-slate-400">Edit, annotate, digest and export a plasmid. Everything stays on this device.</p></header>
@@ -186,7 +187,7 @@ export default function PlasmidView({ projectId }: ToolProps) {
         <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-600" onClick={detectNow}>Detect features</button>
       </div>
       <div class={split ? 'grid items-start gap-3 xl:grid-cols-2' : ''}>
-        {mapNode && <div class={`min-w-0 space-y-3 ${split ? 'xl:sticky xl:top-2 xl:max-h-[calc(100vh-1rem)] xl:overflow-y-auto' : ''}`}>
+        {mapNode && <div class={`min-w-0 space-y-3 ${split ? 'xl:sticky xl:top-2 xl:max-h-[calc(100vh-1rem)] xl:overflow-y-auto' : ''}`} tabIndex={split ? 0 : undefined} role={split ? 'group' : undefined} aria-label={split ? 'Map and feature details' : undefined}>
           <div ref={mapRef} class="min-w-0 select-none">{mapNode}</div>
           {split && inspector}
         </div>}
@@ -201,6 +202,7 @@ export default function PlasmidView({ projectId }: ToolProps) {
             {!panel && <span class="self-center text-xs text-slate-500 dark:text-slate-400">Choose a panel: features, enzymes and digest, primers, insert and transform tools, history.</span>}
           </div>
           {panel && <div id="plasmid-panel" role="tabpanel" class="min-w-0 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+            {panel === 'Check' && <CheckPanel document={document} onSelect={onSelect} onAdd={(list, label) => { try { let d = document; for (const a of list) d = addAnnotation(d, a); commit(d, label); setNotice(`${label}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not add the variants.'); } }} />}
             {panel === 'Enzymes' && <EnzymePanel document={document} filter={restrictionFilter === 'unique6' ? 'unique' : restrictionFilter} onFilter={setRestrictionFilter} custom={customEnzymes} onCustom={setCustomEnzymes} onSelect={onSelect} />}
             {panel === 'Features' && <div class="space-y-6">
               <FeaturePanel document={document} onAdd={(list, label) => { try { let d = document; for (const a of list) d = addAnnotation(d, a); commit(d, label); setNotice(`${label}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not add features.'); } }} />
