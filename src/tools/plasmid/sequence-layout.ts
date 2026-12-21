@@ -129,3 +129,24 @@ export function findQuery(seq: string, queryRaw: string, circular: boolean): { s
   }
   return out.sort((a, b) => a.start - b.start);
 }
+
+/**
+ * Amino acids for every open reading frame, ready to draw under the DNA. Longest ORFs win where two frames
+ * would put letters in neighbouring columns. `protein[k]` belongs to the k-th codon from the ORF's 5' end.
+ */
+export function orfCodons(orfs: { location: { segments: { start: number; end: number }[] }; strand: 1 | -1; protein: string }[], length: number): { pos: number; aa: string }[] {
+  const used = new Set<number>();
+  const out: { pos: number; aa: string }[] = [];
+  for (const orf of [...orfs].sort((a, b) => b.protein.length - a.protein.length)) {
+    let flat: number[] = [];
+    for (const s of orf.location.segments) for (let p = s.start; p < s.end; p++) flat.push(p);
+    if (orf.strand === -1) flat = flat.reverse();
+    for (let k = 0; k < orf.protein.length && 3 * k + 2 < flat.length; k++) {
+      const mid = flat[3 * k + 1]!;
+      if (mid < 0 || mid >= length || used.has(mid) || used.has(mid - 1) || used.has(mid + 1)) continue;
+      used.add(mid);
+      out.push({ pos: mid - 1, aa: orf.protein[k]! });
+    }
+  }
+  return out;
+}

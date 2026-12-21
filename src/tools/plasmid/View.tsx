@@ -12,6 +12,9 @@ import { initialWorkspace, selectRange, clearSelection, undoWorkspace, redoWorks
 import { replaceRange, reverseComplementRange, reverseComplementSeq } from '@/core/plasmid/edit';
 import { copyText } from './clipboard';
 import { newFeatures } from '@/core/plasmid/features';
+import { DEFAULT_SETS, detectProteinFeatures, sameFeature, type DetectSets } from '@/core/plasmid/protein-features';
+import { DetectMenu, PlasmidMenu, ShowMenu } from './QuickTools';
+import { OrfPanel } from './OrfPanel';
 import { addAnnotation } from '@/core/plasmid/document';
 import { ImportToolbar } from './ImportToolbar';
 import { CircularMap } from './CircularMap';
@@ -27,7 +30,7 @@ import { restoreDocument } from './restore';
 
 const VIEWS = ['Split view', 'Circular map', 'Linear map', 'Sequence'] as const;
 type View = typeof VIEWS[number];
-const PANELS = ['Check', 'Features', 'Enzymes', 'Primers', 'Edit', 'Analysis', 'History'] as const;
+const PANELS = ['Check', 'ORFs', 'Features', 'Enzymes', 'Primers', 'Edit', 'Analysis', 'History'] as const;
 type Panel = typeof PANELS[number];
 
 export default function PlasmidView({ projectId }: ToolProps) {
@@ -36,6 +39,8 @@ export default function PlasmidView({ projectId }: ToolProps) {
   const [splitMap, setSplitMap] = useState<'circular' | 'linear'>('circular');
   const [panel, setPanel] = useState<Panel | null>('Check');
   const [autoAnnotate, setAutoAnnotate] = useState(true);
+  const [sets, setSets] = useState<DetectSets>(DEFAULT_SETS);
+  const [hiddenTypes, setHiddenTypes] = useState<Set<string>>(new Set());
   const [localProjectId, setLocalProjectId] = useState<string | undefined>();
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -92,6 +97,8 @@ export default function PlasmidView({ projectId }: ToolProps) {
     || (restrictionFilter === 'unique' && site.cutCount === 1)
     || (restrictionFilter === 'dual' && site.cutCount === 2)
     || (restrictionFilter === 'custom' && customEnzymes.includes(site.enzyme))), [sites, restrictionFilter, customEnzymes]);
+  const shownDocument = useMemo(() => (hiddenTypes.size ? { ...document, annotations: document.annotations.filter(a => !hiddenTypes.has(a.type)) } : document), [document, hiddenTypes]);
+  const typeCounts = useMemo(() => { const m = new Map<string, number>(); for (const a of document.annotations) m.set(a.type, (m.get(a.type) ?? 0) + 1); return [...m].sort((x, y) => y[1] - x[1]); }, [document]);
   const onSelect = (selection: Selection) => setWorkspace(current => selectRange(current, selection));
 
   const commit = (next: PlasmidDocument, label: string) => setWorkspace(current => applyDocumentEdit(current, labelVersion(next, label)));
@@ -116,10 +123,12 @@ export default function PlasmidView({ projectId }: ToolProps) {
   };
   const withDetected = (doc: PlasmidDocument): { doc: PlasmidDocument; added: number } => {
     try {
-      const found = newFeatures(doc);
+      const dna = sets.dna ? newFeatures(doc) : [];
+      const protein = detectProteinFeatures(doc, findDocumentOrfs(doc, { minLengthAa: 30 }), sets)
+        .filter(p => !dna.some(d => sameFeature(d, p)));
       let d = doc;
-      for (const a of found) d = addAnnotation(d, { ...a, source: 'detected' });
-      return { doc: d, added: found.length };
+      for (const a of [...dna, ...protein]) { try { d = addAnnotation(d, { ...a, source: 'detected' }); } catch { /* duplicate id: already present */ } }
+      return { doc: d, added: d.annotations.length - doc.annotations.length };
     } catch { return { doc, added: 0 }; }
   };
   const openDocument = (next: PlasmidDocument) => {
@@ -155,10 +164,10 @@ export default function PlasmidView({ projectId }: ToolProps) {
   const mapKind = view === 'Circular map' ? 'circular' : view === 'Linear map' ? 'linear' : splitMap;
   const split = view === 'Split view';
   const mapNode = view === 'Sequence' ? null : mapKind === 'circular'
-    ? <CircularMap document={document} selection={workspace.selection} onSelect={onSelect} orfs={showOrfs ? orfs : []} restrictionSites={filteredSites} labelScale={split ? 1.25 : 1} hideSelectionRail={split} />
-    : <LinearMap document={document} selection={workspace.selection} onSelect={onSelect} orfs={showOrfs ? orfs : []} restrictionSites={filteredSites} hideSelectionRail={split} />;
+    ? <CircularMap document={shownDocument} selection={workspace.selection} onSelect={onSelect} orfs={showOrfs ? orfs : []} restrictionSites={filteredSites} labelScale={split ? 1.25 : 1} hideSelectionRail={split} />
+    : <LinearMap document={shownDocument} selection={workspace.selection} onSelect={onSelect} orfs={showOrfs ? orfs : []} restrictionSites={filteredSites} hideSelectionRail={split} />;
   const sequenceNode = view === 'Circular map' || view === 'Linear map' ? null
-    : <SequenceEditor document={document} selection={workspace.selection} onSelect={onSelect} onClear={() => setWorkspace(clearSelection)} onEdit={performEdit} onUndo={undo} onRedo={redo} sites={filteredSites} onCaret={setCaret} orfs={orfs}
+    : <SequenceEditor document={shownDocument} selection={workspace.selection} onSelect={onSelect} onClear={() => setWorkspace(clearSelection)} onEdit={performEdit} onUndo={undo} onRedo={redo} sites={filteredSites} onCaret={setCaret} orfs={orfs}
       onAddFeature={f => { try { commit(addAnnotation(document, { id: newId(), name: f.name, type: f.type, location: { segments: [{ start: f.start, end: f.end }], strand: f.strand }, qualifiers: {}, source: 'manual' }), `Add feature ${f.name}`); setNotice(`Added feature ${f.name}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not add the feature.'); } }}
       onReverseComplement={(start, end) => { try { commit(reverseComplementRange(document, start, end), `Reverse-complement ${start + 1}–${end}`); setNotice(`Reverse-complemented ${start + 1}–${end}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not reverse-complement.'); } }} />;
 
@@ -183,8 +192,11 @@ export default function PlasmidView({ projectId }: ToolProps) {
         {split && <span class="inline-flex rounded-lg border border-slate-200 p-0.5 dark:border-slate-700" role="group" aria-label="Map style">
           {(['circular', 'linear'] as const).map(k => <button key={k} type="button" aria-pressed={splitMap === k} class={`rounded-md px-2.5 py-1 text-xs ${splitMap === k ? 'bg-slate-200 dark:bg-slate-700' : ''}`} onClick={() => setSplitMap(k)}>{k === 'circular' ? 'Circular' : 'Linear'}</button>)}
         </span>}
-        <label class="ml-auto flex items-center gap-2 text-sm"><input type="checkbox" checked={autoAnnotate} onChange={e => setAutoAnnotate(e.currentTarget.checked)} />Auto-annotate on open</label>
-        <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-600" onClick={detectNow}>Detect features</button>
+        <div class="ml-auto flex flex-wrap items-center gap-2">
+          <PlasmidMenu document={document} caret={Math.min(caret, document.sequence.length)} selection={workspace.selection} onChange={commit} onNotice={setNotice} />
+          <ShowMenu counts={typeCounts} hidden={hiddenTypes} onToggle={t => setHiddenTypes(cur => { const n = new Set(cur); if (n.has(t)) n.delete(t); else n.add(t); return n; })} onAll={show => setHiddenTypes(show ? new Set() : new Set(typeCounts.map(([t]) => t)))} />
+          <DetectMenu sets={sets} onSets={setSets} auto={autoAnnotate} onAuto={setAutoAnnotate} onRun={detectNow} />
+        </div>
       </div>
       <div class={split ? 'grid items-start gap-3 xl:grid-cols-2' : ''}>
         {mapNode && <div class={`min-w-0 space-y-3 ${split ? 'xl:sticky xl:top-2 xl:max-h-[calc(100vh-1rem)] xl:overflow-y-auto' : ''}`} tabIndex={split ? 0 : undefined} role={split ? 'group' : undefined} aria-label={split ? 'Map and feature details' : undefined}>
@@ -203,6 +215,7 @@ export default function PlasmidView({ projectId }: ToolProps) {
           </div>
           {panel && <div id="plasmid-panel" role="tabpanel" class="min-w-0 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
             {panel === 'Check' && <CheckPanel document={document} onSelect={onSelect} onAdd={(list, label) => { try { let d = document; for (const a of list) d = addAnnotation(d, a); commit(d, label); setNotice(`${label}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not add the variants.'); } }} />}
+            {panel === 'ORFs' && <OrfPanel document={document} orfs={orfs} onSelect={onSelect} onAdd={(list, label) => { try { let d = document; for (const a of list) d = addAnnotation(d, a); commit(d, label); setNotice(`${label}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not add the feature.'); } }} />}
             {panel === 'Enzymes' && <EnzymePanel document={document} filter={restrictionFilter === 'unique6' ? 'unique' : restrictionFilter} onFilter={setRestrictionFilter} custom={customEnzymes} onCustom={setCustomEnzymes} onSelect={onSelect} />}
             {panel === 'Features' && <div class="space-y-6">
               <FeaturePanel document={document} onAdd={(list, label) => { try { let d = document; for (const a of list) d = addAnnotation(d, a); commit(d, label); setNotice(`${label}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not add features.'); } }} />

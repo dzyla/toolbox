@@ -7,10 +7,12 @@ import type { Annotation } from '@/core/plasmid/model';
 import { COPY_LABELS, copyPayload, copyText, readClipboardText, type CopyKind } from './clipboard';
 import { ContextMenu, type MenuItem } from './ContextMenu';
 import { barColors } from './colors';
+import { translateDNA as translateDna } from '@/core/plasmid';
+import { reverseComplementSeq } from '@/core/plasmid/edit';
 import { complement, gcContent } from '@/core/nucleic/sequence';
 import { tmBasic, tmWallace } from '@/core/nucleic/tm';
 import type { Selection } from './selection';
-import { LINE, annotationFrame, buildRows, findQuery, frameCodons, rowAtOffset, rowHeight, type Frame } from './sequence-layout';
+import { LINE, annotationFrame, buildRows, findQuery, frameCodons, orfCodons, rowAtOffset, rowHeight, type Frame } from './sequence-layout';
 
 export interface SequenceEditorProps {
   document: PlasmidDocument;
@@ -28,7 +30,7 @@ export interface SequenceEditorProps {
   onAddFeature?: (feature: { name: string; type: string; start: number; end: number; strand: 1 | -1 | 0 }) => void;
 }
 
-type TranslateMode = 'off' | 'selected' | Frame;
+type TranslateMode = 'off' | 'selected' | 'orfs' | Frame;
 const GUTTER = 64;
 const FONT = 13;
 const BASE_KEYS = /^[acgtnrykmswbdhv]$/i;
@@ -59,7 +61,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
   const [scrollTop, setScrollTop] = useState(0);
   const [editable, setEditable] = useState(false);
   const [rowMode, setRowMode] = useState<'auto' | number>('auto');
-  const [mode, setMode] = useState<TranslateMode>('selected');
+  const [mode, setMode] = useState<TranslateMode>('orfs');
   const [showComplement, setShowComplement] = useState(true);
   const [anchor, setAnchor] = useState(0);
   const [caret, setCaret] = useState(0);
@@ -103,17 +105,18 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
   const perRow = rowMode === 'auto' ? Math.max(20, Math.floor((((width || 900) - GUTTER - 120) / chW) / 10) * 10) : rowMode;
 
   const frame: Frame | null = useMemo(() => {
-    if (mode === 'off') return null;
+    if (mode === 'off' || mode === 'orfs') return null;
     if (mode !== 'selected') return mode;
     const a = document.annotations.find(x => x.id === selection?.annotationId);
     return (a && annotationFrame(a, L)) || 1;
   }, [mode, selection?.annotationId, document.annotations, L]);
-  const codons = useMemo(() => (frame ? frameCodons(document.sequence, frame) : []), [document.sequence, frame]);
+  const codons = useMemo(() => (frame ? frameCodons(document.sequence, frame) : mode === 'orfs' ? orfCodons(orfs, L) : []), [document.sequence, frame, mode, orfs, L]);
+  const showTrans = !!frame || (mode === 'orfs' && orfs.length > 0);
   const groups = useMemo(() => groupSites(sites), [sites]);
   const cuts = useMemo(() => groups.map(g => ({ position: g.cutPosition, text: g.names.slice(0, 2).join('/'), bold: g.cutCount === 1, start: g.start, end: g.end })), [groups]);
   const layoutAnnotations = useMemo<Annotation[]>(() => (showOrfs ? [...document.annotations, ...orfs.map(o => ({ id: o.id, name: `ORF ${o.lengthAa} aa`, type: 'ORF', color: '#14b8a6', location: o.location, qualifiers: {}, source: 'detected' as const }))] : document.annotations), [document.annotations, orfs, showOrfs]);
   const rows = useMemo(() => buildRows({ length: L, perRow, annotations: layoutAnnotations, cuts, codons }), [L, perRow, layoutAnnotations, cuts, codons]);
-  const heights = useMemo(() => rows.map(r => rowHeight(r, showComplement, !!frame)), [rows, showComplement, frame]);
+  const heights = useMemo(() => rows.map(r => rowHeight(r, showComplement, showTrans)), [rows, showComplement, showTrans]);
   const tops = useMemo(() => heights.reduce<number[]>((acc, _h, i) => (i ? [...acc, acc[i - 1]! + heights[i - 1]!] : [0]), []), [heights]);
   const total = (tops[tops.length - 1] ?? 0) + (heights[heights.length - 1] ?? 0);
   const comp = useMemo(() => (showComplement ? complement(document.sequence) : ''), [document.sequence, showComplement]);
@@ -230,10 +233,28 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(''), 2600);
   }
+  /** Protein for the selection: the ORF or feature's own reading frame if one is selected, else the frame on display, else +1. */
+  function selectedProtein(): string {
+    const orf = sel?.annotationId ? orfs.find(o => o.id === sel.annotationId) : undefined;
+    if (orf) return orf.protein.replace(/\*$/, '');
+    const f = sel?.annotationId ? document.annotations.find(a => a.id === sel.annotationId) : undefined;
+    if (f) {
+      const dna = f.location.segments.map(x => document.sequence.slice(x.start, x.end)).join('');
+      return translateDna(f.location.strand === -1 ? reverseComplementSeq(dna) : dna).replace(/\*$/, '');
+    }
+    const fr: Frame = frame ?? 1;
+    return frameCodons(document.sequence, fr).filter(c => c.pos >= lo && c.pos + 3 <= (hi || L)).map(c => c.aa).join('').replace(/\*$/, '');
+  }
   async function doCopy(kind: CopyKind) {
     if (!hasRange) { say('Select some sequence first.'); return; }
     try {
       const f = sel?.annotationId ? document.annotations.find(a => a.id === sel.annotationId) : undefined;
+      if (kind === 'protein') {
+        const aa = selectedProtein();
+        if (!aa) throw new Error('Select at least 3 bases to translate.');
+        say((await copyText(aa)) ? `Copied ${aa.replace(/\*$/, '').length.toLocaleString()} aa protein` : 'Copy was blocked by the browser.');
+        return;
+      }
       const { text, message } = copyPayload(kind, selText, { name: document.name, start: lo, end: hi || L, strand: f?.location.strand });
       say((await copyText(text)) ? message : 'Copy was blocked by the browser. Select the sequence in the box below the map and press Ctrl+C.');
     } catch (cause) { say(cause instanceof Error ? cause.message : 'Nothing to copy.'); }
@@ -366,8 +387,8 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
       <details class="relative text-xs">
         <summary class={`${BTN} cursor-pointer list-none`}>View ▾</summary>
         <div class="fixed left-2 z-30 mt-1 max-h-[80vh] w-64 max-w-[92vw] space-y-2 overflow-auto sm:absolute sm:left-0 rounded-lg border border-slate-200 bg-white p-3 shadow-xl dark:border-slate-600 dark:bg-slate-800">
-          <label class="block">Translate <select aria-label="Translation display" class={`${BTN} w-full`} value={String(mode)} onChange={e => { const v = e.currentTarget.value; setMode(v === 'off' || v === 'selected' ? v : (Number(v) as Frame)); }}>
-            <option value="selected">Selected feature (else frame +1)</option><option value="off">Hidden</option>
+          <label class="block">Translate <select aria-label="Translation display" class={`${BTN} w-full`} value={String(mode)} onChange={e => { const v = e.currentTarget.value; setMode(v === 'off' || v === 'selected' || v === 'orfs' ? v : (Number(v) as Frame)); }}>
+            <option value="orfs">Protein of every ORF</option><option value="selected">Selected feature (else frame +1)</option><option value="off">Hidden</option>
             {[1, 2, 3, -1, -2, -3].map(f => <option key={f} value={f}>{f > 0 ? `Frame +${f}` : `Frame ${f}`}</option>)}
           </select></label>
           <label class="block">Bases per row <select aria-label="Bases per row" class={`${BTN} w-full`} value={String(rowMode)} onChange={e => setRowMode(e.currentTarget.value === 'auto' ? 'auto' : Number(e.currentTarget.value))}>
@@ -383,7 +404,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
     </div>
     <p class="text-xs text-slate-600 dark:text-slate-400" aria-live="polite" data-testid="sequence-status">
       {hasRange ? `${selText.length.toLocaleString()} bp selected (${lo + 1}–${hi || L})${selText && /^[ACGTRYSWKMBDHVN]+$/.test(selText) ? ` · ${(gcContent(selText) * 100).toFixed(1)}% GC` : ''}${selTm ? ` · Tm ${selTm.toFixed(1)} °C` : ''}` : `Caret before base ${caret + 1} of ${L.toLocaleString()}`}
-      {frame ? ` · translating frame ${frame > 0 ? '+' : ''}${frame}` : ''}
+      {frame ? ` · translating frame ${frame > 0 ? '+' : ''}${frame}` : showTrans ? ` · protein shown for ${orfs.length} ORF${orfs.length === 1 ? '' : 's'}` : ''}
       {editable ? ' · editing unlocked' : ' · editing locked'}
       {toast && <strong class="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-emerald-900 dark:bg-emerald-900 dark:text-emerald-100" role="status" data-testid="copy-toast">{toast}</strong>}
     </p>
@@ -418,7 +439,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
           const n = row.end - row.start;
           const stripY = LINE * (1 + row.labelLevels);
           const transY = stripY + LINE * (showComplement ? 2 : 1);
-          const barY = transY + (frame ? LINE : 0) + 4;
+          const barY = transY + (showTrans ? LINE : 0) + 4;
           const rowSel = selected.map(s => ({ a: Math.max(s.start, row.start), b: Math.min(s.end, row.end) })).filter(s => s.b > s.a);
           const rowHits = hits.map(h => ({ a: Math.max(h.start, row.start), b: Math.min(h.end, row.end) })).filter(s => s.b > s.a);
           return <div key={row.start} data-row={i} data-sequence-row={row.start} style={{ position: 'absolute', top: `${tops[i]}px`, left: 0, right: 0, height: `${heights[i]}px` }}>
@@ -437,7 +458,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
               <div class="absolute whitespace-pre text-slate-900 dark:text-slate-100" style={{ top: `${stripY}px`, left: 0 }} data-testid={i === 0 ? 'sequence-row-top' : undefined}>{document.sequence.slice(row.start, row.end)}</div>
               {showComplement && <div class="absolute whitespace-pre text-slate-600 dark:text-slate-400" style={{ top: `${stripY + LINE}px`, left: 0 }}>{comp.slice(row.start, row.end)}</div>}
               {caretOnRow(i) && <div aria-hidden="true" class="absolute w-0.5 animate-pulse bg-accent-600" style={{ left: `${(caret - row.start) * chW - 1}px`, top: `${stripY}px`, height: `${LINE * (showComplement ? 2 : 1)}px` }} />}
-              {frame && [...row.aa].map(([col, aa]) => <span key={col} class={`absolute text-[11px] ${aa === '*' ? 'font-bold text-rose-600' : aa === 'M' ? 'font-bold text-emerald-600' : 'text-teal-700 dark:text-teal-300'}`} style={{ left: `${col * chW}px`, top: `${transY}px` }}>{aa}</span>)}
+              {showTrans && [...row.aa].map(([col, aa]) => <span key={col} class={`absolute text-[11px] ${aa === '*' ? 'font-bold text-rose-600' : aa === 'M' ? 'font-bold text-emerald-600' : 'text-teal-700 dark:text-teal-300'}`} style={{ left: `${col * chW}px`, top: `${transY}px` }}>{aa}</span>)}
               {row.bars.map(b => {
                 const arrowR = b.strand === 1 && !b.contRight, arrowL = b.strand === -1 && !b.contLeft;
                 const clip = arrowR ? 'polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%)' : arrowL ? 'polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%)' : undefined;

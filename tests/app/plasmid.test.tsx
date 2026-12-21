@@ -488,7 +488,7 @@ describe('Plasmid Viewer tool view', () => {
     const seqBtn = screen.getByRole('tab', { name: /Sequence/ });
     fireEvent.click(seqBtn);
 
-    expect(screen.getByTestId('sequence-status').textContent).toContain('translating frame +1');
+    expect(screen.getByTestId('sequence-status').textContent).toContain('protein shown for');
 
     const viewport = screen.getByTestId('plasmid-sequence-viewport');
     const summary = screen.getByTestId('plasmid-orf-summary');

@@ -228,3 +228,34 @@ describe('Feature detail', () => {
     expect(screen.getByTestId('feature-dna').textContent!.length).toBeGreaterThan(5);
   });
 });
+
+describe('Quick tools', () => {
+  it('shows protein under the DNA for ORFs and copies the ORF protein', async () => {
+    open();
+    const written: string[] = [];
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t: string) => { written.push(t); return Promise.resolve(); } }, configurable: true });
+    expect(status()).toContain('protein shown for');
+    fireEvent.click(screen.getByRole('tab', { name: 'ORFs' }));
+    const table = within(screen.getByRole('table', { name: 'ORFs' }));
+    fireEvent.click(table.getAllByRole('button', { name: 'Copy protein' })[0]!);
+    await Promise.resolve(); await Promise.resolve();
+    expect(written[0]!.length).toBeGreaterThan(50);
+    expect(/^[ACDEFGHIKLMNPQRSTVWY]+$/.test(written[0]!)).toBe(true);
+  });
+
+  it('reverses the plasmid and sets the origin from the Plasmid menu', () => {
+    open();
+    fireEvent.click(screen.getByRole('menuitem', { name: /Reverse-complement the whole plasmid/ }));
+    expect(document.body.textContent).toContain('Reversed the plasmid');
+    fireEvent.click(screen.getByRole('menuitem', { name: /Make linear/ }));
+    expect(document.body.textContent).toContain('Plasmid is now linear');
+  });
+
+  it('hides a feature type from the display', () => {
+    open();
+    const before = viewport().querySelectorAll('[data-annotation-id]').length;
+    const group = screen.getByRole('group', { name: 'Feature types to show' });
+    fireEvent.click(within(group).getByRole('button', { name: 'Hide all' }));
+    expect(viewport().querySelectorAll('[data-annotation-id]').length).toBeLessThan(before);
+  });
+});
