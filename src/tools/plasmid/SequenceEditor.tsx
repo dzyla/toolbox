@@ -425,7 +425,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
             <div class="absolute" style={{ left: `${GUTTER}px`, top: 0 }}>
               {Array.from({ length: Math.floor((row.end - 1) / 10) - Math.floor(row.start / 10) + 1 }, (_, t) => {
                 const pos = (Math.floor(row.start / 10) + t) * 10 + 10;
-                return pos > row.start && pos <= row.end ? <span key={pos} class="absolute text-[10px] text-slate-400" style={{ left: `${(pos - row.start) * chW}px`, transform: 'translateX(-100%)', top: 0 }}>{pos}</span> : null;
+                return pos > row.start && pos <= row.end ? <span key={pos} class="absolute text-[10px] text-slate-600 dark:text-slate-400" style={{ left: `${(pos - row.start) * chW}px`, transform: 'translateX(-100%)', top: 0 }}>{pos}</span> : null;
               })}
               {row.labels.map(l => <div key={`${l.text}-${l.position}`} aria-hidden="true" data-cut-start={l.start !== undefined && l.end !== undefined && l.start < l.end ? l.start : undefined} data-cut-end={l.end} class="absolute cursor-pointer whitespace-nowrap text-[10px]" style={{ left: `${l.col * chW}px`, top: `${(1 + l.level) * LINE}px`, fontWeight: l.bold ? 700 : 400, color: '#1e3a8a' }}>
                 <span class="absolute w-px bg-slate-400" style={{ left: 0, top: '13px', height: `${(row.labelLevels - l.level) * LINE - 13 + 3}px` }} />
@@ -434,7 +434,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
               {rowSel.map(s => <div key={s.a} class="absolute bg-accent-300/70 dark:bg-accent-700/60" style={{ left: `${(s.a - row.start) * chW}px`, width: `${(s.b - s.a) * chW}px`, top: `${stripY}px`, height: `${LINE * (showComplement ? 2 : 1)}px` }} />)}
               {rowHits.map(s => <div key={`h${s.a}`} class="absolute bg-yellow-300/70" style={{ left: `${(s.a - row.start) * chW}px`, width: `${(s.b - s.a) * chW}px`, top: `${stripY}px`, height: `${LINE * (showComplement ? 2 : 1)}px` }} />)}
               <div class="absolute whitespace-pre text-slate-900 dark:text-slate-100" style={{ top: `${stripY}px`, left: 0 }} data-testid={i === 0 ? 'sequence-row-top' : undefined}>{document.sequence.slice(row.start, row.end)}</div>
-              {showComplement && <div class="absolute whitespace-pre text-slate-400" style={{ top: `${stripY + LINE}px`, left: 0 }}>{comp.slice(row.start, row.end)}</div>}
+              {showComplement && <div class="absolute whitespace-pre text-slate-500 dark:text-slate-400" style={{ top: `${stripY + LINE}px`, left: 0 }}>{comp.slice(row.start, row.end)}</div>}
               {caretOnRow(i) && <div aria-hidden="true" class="absolute w-0.5 animate-pulse bg-accent-600" style={{ left: `${(caret - row.start) * chW - 1}px`, top: `${stripY}px`, height: `${LINE * (showComplement ? 2 : 1)}px` }} />}
               {frame && [...row.aa].map(([col, aa]) => <span key={col} class={`absolute text-[11px] ${aa === '*' ? 'font-bold text-rose-600' : aa === 'M' ? 'font-bold text-emerald-600' : 'text-teal-700 dark:text-teal-300'}`} style={{ left: `${col * chW}px`, top: `${transY}px` }}>{aa}</span>)}
               {row.bars.map(b => {
