@@ -31,6 +31,14 @@ type TranslateMode = 'off' | 'selected' | Frame;
 const GUTTER = 64;
 const FONT = 13;
 const BASE_KEYS = /^[acgtnrykmswbdhv]$/i;
+/** Black or white, whichever reads better on a bar colour (WCAG contrast). */
+function textOn(background: string | undefined): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec((background ?? '').trim());
+  if (!m) return '#0f172a';
+  const [r, g, b] = [0, 2, 4].map(i => { const c = parseInt(m[1]!.slice(i, i + 2), 16) / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }) as [number, number, number];
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.05 ? '#ffffff' : '#0f172a';
+}
 const BTN = 'rounded border border-slate-300 px-2 py-1 text-xs focus-visible:outline-2 disabled:opacity-40 dark:border-slate-600';
 
 function ranges(sel: { start: number; end: number } | undefined, L: number, circular: boolean) {
@@ -427,7 +435,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
                 const pos = (Math.floor(row.start / 10) + t) * 10 + 10;
                 return pos > row.start && pos <= row.end ? <span key={pos} class="absolute text-[10px] text-slate-600 dark:text-slate-400" style={{ left: `${(pos - row.start) * chW}px`, transform: 'translateX(-100%)', top: 0 }}>{pos}</span> : null;
               })}
-              {row.labels.map(l => <div key={`${l.text}-${l.position}`} aria-hidden="true" data-cut-start={l.start !== undefined && l.end !== undefined && l.start < l.end ? l.start : undefined} data-cut-end={l.end} class="absolute cursor-pointer whitespace-nowrap text-[10px]" style={{ left: `${l.col * chW}px`, top: `${(1 + l.level) * LINE}px`, fontWeight: l.bold ? 700 : 400, color: '#1e3a8a' }}>
+              {row.labels.map(l => <div key={`${l.text}-${l.position}`} aria-hidden="true" data-cut-start={l.start !== undefined && l.end !== undefined && l.start < l.end ? l.start : undefined} data-cut-end={l.end} class="absolute cursor-pointer whitespace-nowrap text-[10px] text-blue-900 dark:text-blue-200" style={{ left: `${l.col * chW}px`, top: `${(1 + l.level) * LINE}px`, fontWeight: l.bold ? 700 : 400 }}>
                 <span class="absolute w-px bg-slate-400" style={{ left: 0, top: '13px', height: `${(row.labelLevels - l.level) * LINE - 13 + 3}px` }} />
                 <span style={{ paddingLeft: '2px' }}>{l.text}</span>
               </div>)}
@@ -441,8 +449,8 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
                 const arrowR = b.strand === 1 && !b.contRight, arrowL = b.strand === -1 && !b.contLeft;
                 const clip = arrowR ? 'polygon(0 0, calc(100% - 8px) 0, 100% 50%, calc(100% - 8px) 100%, 0 100%)' : arrowL ? 'polygon(8px 0, 100% 0, 100% 100%, 8px 100%, 0 50%)' : undefined;
                 return <div key={`${b.id}-${b.col}`} data-annotation-id={b.id} title={`${b.name} · ${b.type} · ${b.col + row.start + 1}…${b.col + row.start + b.width}${b.contLeft || b.contRight ? ' (continues)' : ''} · ${b.strand === -1 ? 'reverse' : b.strand === 1 ? 'forward' : 'unstranded'}`} role="button" aria-label={`Feature ${b.name}`}
-                  class="absolute cursor-pointer overflow-hidden whitespace-nowrap px-1 text-[10px] leading-[15px] text-white"
-                  style={{ left: `${b.col * chW}px`, width: `${b.width * chW}px`, top: `${barY + b.lane * LINE}px`, height: '15px', background: b.color, clipPath: clip, textAlign: arrowL ? 'right' : 'left' }}>{b.name}</div>;
+                  class="absolute cursor-pointer overflow-hidden whitespace-nowrap px-1 text-[10px] leading-[15px]"
+                  style={{ left: `${b.col * chW}px`, width: `${b.width * chW}px`, top: `${barY + b.lane * LINE}px`, height: '15px', background: b.color, color: textOn(b.color), clipPath: clip, textAlign: arrowL ? 'right' : 'left' }}>{b.name}</div>;
               })}
             </div>
             <span class="sr-only">{`Bases ${row.start + 1} to ${row.start + n}`}</span>
