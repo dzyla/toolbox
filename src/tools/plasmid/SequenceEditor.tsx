@@ -384,7 +384,7 @@ export function SequenceEditor({ document, selection, onSelect, onClear, onEdit,
     </p>
     {hint && <p role="alert" class="text-xs text-amber-700 dark:text-amber-400">{hint}</p>}
     <div ref={viewport} data-testid="plasmid-sequence-viewport"
-      class="relative h-[min(34rem,62vh)] min-h-72 overflow-auto rounded-lg border border-slate-200 bg-white font-mono outline-none focus-within:ring-2 focus-within:ring-accent-500 dark:border-slate-700 dark:bg-slate-900"
+      class="relative h-[min(34rem,62vh)] min-h-72 select-none overflow-auto rounded-lg border border-slate-200 bg-white font-mono outline-none focus-within:ring-2 focus-within:ring-accent-500 dark:border-slate-700 dark:bg-slate-900"
       style={{ fontSize: `${FONT}px`, lineHeight: `${LINE}px`, touchAction: 'pan-y' }}
       onScroll={e => setScrollTop(e.currentTarget.scrollTop)}
       onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}

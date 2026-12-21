@@ -11,6 +11,7 @@ import { SciencePanel } from '@/app/components/SciencePanel';
 import { initialWorkspace, selectRange, clearSelection, undoWorkspace, redoWorkspace, applyDocumentEdit, restoreVersion, type Selection } from './workspace';
 import { replaceRange, reverseComplementRange, reverseComplementSeq } from '@/core/plasmid/edit';
 import { copyText } from './clipboard';
+import { newFeatures } from '@/core/plasmid/features';
 import { addAnnotation } from '@/core/plasmid/document';
 import { ImportToolbar } from './ImportToolbar';
 import { CircularMap } from './CircularMap';
@@ -33,6 +34,7 @@ export default function PlasmidView({ projectId }: ToolProps) {
   const [view, setView] = useState<View>('Split view');
   const [splitMap, setSplitMap] = useState<'circular' | 'linear'>('circular');
   const [panel, setPanel] = useState<Panel | null>(null);
+  const [autoAnnotate, setAutoAnnotate] = useState(true);
   const [localProjectId, setLocalProjectId] = useState<string | undefined>();
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -111,12 +113,27 @@ export default function PlasmidView({ projectId }: ToolProps) {
       return false;
     }
   };
+  const withDetected = (doc: PlasmidDocument): { doc: PlasmidDocument; added: number } => {
+    try {
+      const found = newFeatures(doc);
+      let d = doc;
+      for (const a of found) d = addAnnotation(d, { ...a, source: 'detected' });
+      return { doc: d, added: found.length };
+    } catch { return { doc, added: 0 }; }
+  };
   const openDocument = (next: PlasmidDocument) => {
     ++openGeneration.current;
-    setWorkspace(initialWorkspace(next));
+    const { doc, added } = autoAnnotate ? withDetected(next) : { doc: next, added: 0 };
+    setWorkspace(initialWorkspace(doc));
     setLocalProjectId(undefined);
     setError('');
-    setNotice(`Loaded ${next.name} with ${next.annotations.length} preserved annotations.`);
+    setNotice(`Loaded ${next.name} with ${next.annotations.length} preserved annotations${added ? ` and ${added} auto-detected feature${added > 1 ? 's' : ''} (Undo removes them)` : ''}.`);
+  };
+  const detectNow = () => {
+    const { doc, added } = withDetected(document);
+    if (!added) { setNotice('No new standard features were found.'); return; }
+    commit(doc, `Auto-annotate ${added} features`);
+    setNotice(`Added ${added} detected feature${added > 1 ? 's' : ''}. Undo removes them.`);
   };
   const saveLocal = async () => {
     const generation = openGeneration.current;
@@ -156,21 +173,27 @@ export default function PlasmidView({ projectId }: ToolProps) {
         <label class="flex items-center gap-2">ORF size (aa) <input aria-label="Minimum ORF size (aa)" class="w-20 rounded border border-slate-300 bg-transparent px-2 py-1" type="number" min="1" value={minOrfAa} onInput={event => setMinOrfAa(Math.max(1, Math.floor(Number(event.currentTarget.value) || 1)))} /> to <input aria-label="Maximum ORF size (aa)" class="w-20 rounded border border-slate-300 bg-transparent px-2 py-1" type="number" min="0" value={maxOrfAa} onInput={event => setMaxOrfAa(Math.max(0, Math.floor(Number(event.currentTarget.value) || 0)))} /> <span class="text-xs text-slate-500">(0 = no maximum)</span></label>
         <p data-testid="plasmid-orf-summary" class="ml-auto font-mono text-sm">{orfs.length} ORFs · {calculateGC(document.sequence).toFixed(1)}% GC</p>
       </section>
-      <div role="tablist" aria-label="Plasmid views" class="flex flex-wrap items-center gap-2">
-        {VIEWS.map(name => <button key={name} role="tab" aria-selected={view === name} class={tabClass(view === name)} onClick={() => setView(name)}>{name}</button>)}
-        {split && <span class="ml-2 inline-flex rounded-lg border border-slate-200 p-0.5 dark:border-slate-700" role="group" aria-label="Map style">
+      <div class="flex flex-wrap items-center gap-2">
+        <div role="tablist" aria-label="Plasmid views" class="flex flex-wrap gap-2">
+          {VIEWS.map(name => <button key={name} role="tab" aria-selected={view === name} class={tabClass(view === name)} onClick={() => setView(name)}>{name}</button>)}
+        </div>
+        {split && <span class="inline-flex rounded-lg border border-slate-200 p-0.5 dark:border-slate-700" role="group" aria-label="Map style">
           {(['circular', 'linear'] as const).map(k => <button key={k} type="button" aria-pressed={splitMap === k} class={`rounded-md px-2.5 py-1 text-xs ${splitMap === k ? 'bg-slate-200 dark:bg-slate-700' : ''}`} onClick={() => setSplitMap(k)}>{k === 'circular' ? 'Circular' : 'Linear'}</button>)}
         </span>}
+        <label class="ml-auto flex items-center gap-2 text-sm"><input type="checkbox" checked={autoAnnotate} onChange={e => setAutoAnnotate(e.currentTarget.checked)} />Auto-annotate on open</label>
+        <button type="button" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm dark:border-slate-600" onClick={detectNow}>Detect features</button>
       </div>
       <div class={split ? 'grid items-start gap-3 xl:grid-cols-2' : ''}>
-        {mapNode && <div ref={mapRef} class="min-w-0">{mapNode}</div>}
+        {mapNode && <div ref={mapRef} class="min-w-0 select-none">{mapNode}</div>}
         {sequenceNode && <div class="min-w-0">{sequenceNode}</div>}
       </div>
       <div class="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div class="min-w-0 space-y-3">
-          <div role="tablist" aria-label="Plasmid panels" class="flex flex-wrap gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
-            {PANELS.map(name => <button key={name} role="tab" aria-selected={panel === name} aria-controls="plasmid-panel" class={tabClass(panel === name)} onClick={() => setPanel(panel === name ? null : name)}>{name}</button>)}
-            {!panel && <span class="self-center text-xs text-slate-500 dark:text-slate-400">Choose a panel: features, enzymes and digest, primers, insert and transform tools, ORFs, history.</span>}
+          <div class="flex flex-wrap gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+            <div role="tablist" aria-label="Plasmid panels" class="flex flex-wrap gap-2">
+              {PANELS.map(name => <button key={name} role="tab" aria-selected={panel === name} aria-controls="plasmid-panel" class={tabClass(panel === name)} onClick={() => setPanel(panel === name ? null : name)}>{name}</button>)}
+            </div>
+            {!panel && <span class="self-center text-xs text-slate-500 dark:text-slate-400">Choose a panel: features, enzymes and digest, primers, insert and transform tools, history.</span>}
           </div>
           {panel && <div id="plasmid-panel" role="tabpanel" class="min-w-0 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
             {panel === 'Enzymes' && <EnzymePanel document={document} filter={restrictionFilter === 'unique6' ? 'unique' : restrictionFilter} onFilter={setRestrictionFilter} custom={customEnzymes} onCustom={setCustomEnzymes} onSelect={onSelect} />}
