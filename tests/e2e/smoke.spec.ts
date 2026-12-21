@@ -46,7 +46,7 @@ test('plasmid workspace navigation keeps the sequence viewport stable while sele
   await page.keyboard.press('A');
   await expect(page.getByRole('alert')).toContainText(/locked/i);
   await page.getByRole('button', { name: 'Unlock editing' }).click();
-  await viewport.focus();
+  await page.getByLabel('Sequence input').focus();
   const before = await page.getByRole('heading', { level: 2 }).first().locator('xpath=following-sibling::p').textContent();
   await page.keyboard.press('G');
   const after = await page.getByRole('heading', { level: 2 }).first().locator('xpath=following-sibling::p').textContent();

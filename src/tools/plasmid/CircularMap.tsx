@@ -19,6 +19,10 @@ export interface CircularMapProps {
   onShowOrfsChange?: (show: boolean) => void;
   /** Names a selection that is not a feature (for example a junction) in the selection panel. */
   selectionLabel?: string;
+  /** Enlarges enzyme labels for small panes. */
+  labelScale?: number;
+  /** Hides the side selection card (the workspace shows it elsewhere). */
+  hideSelectionRail?: boolean;
 }
 
 const INK = '#172554';
@@ -120,7 +124,7 @@ function selectionLabel(document: PlasmidDocument, selection?: Selection, custom
 }
 
 /** Canonical-document circular plasmid renderer with a stable selection rail. */
-export function CircularMap({ document, selection, onSelect, orfs = [], restrictionSites = [], showRestrictions: restrictionsProp, onShowRestrictionsChange, showOrfs: orfsProp, onShowOrfsChange, selectionLabel: customLabel }: CircularMapProps) {
+export function CircularMap({ document, selection, onSelect, orfs = [], restrictionSites = [], showRestrictions: restrictionsProp, onShowRestrictionsChange, showOrfs: orfsProp, onShowOrfsChange, selectionLabel: customLabel, labelScale = 1, hideSelectionRail = false }: CircularMapProps) {
   const [showOrfs, toggleOrfs] = useControllableFlag(orfsProp, onShowOrfsChange, true);
   const [showRestrictions, toggleRestrictions] = useControllableFlag(restrictionsProp, onShowRestrictionsChange, true);
   const length = document.sequence.length;
@@ -135,11 +139,11 @@ export function CircularMap({ document, selection, onSelect, orfs = [], restrict
   const mapRadius = restrictionOuter + 30;
   const center = mapRadius + 20;
   const mapSize = center * 2;
-  const margin = 215;
+  const margin = Math.round(215 * labelScale);
   const groups = groupSites(restrictionSites);
   const rim = showRestrictions ? layoutRimLabels(
     groups.map((g, i) => ({ id: String(i), angle: ((g.cutPosition / Math.max(1, length)) * TAU + TAU) % TAU, text: `${g.names.slice(0, 3).join(' · ')}${g.names.length > 3 ? ' …' : ''} (${(g.cutPosition + 1).toLocaleString()})` })),
-    { cx: center, cy: center, ringRadius: restrictionInner, labelRadius: restrictionOuter + 24, lineHeight: 15 },
+    { cx: center, cy: center, ringRadius: restrictionInner, labelRadius: restrictionOuter + 24, lineHeight: Math.round(15 * labelScale) },
   ) : [];
   const step = tickStep(length);
   const ticks = Array.from({ length: Math.floor((length - 1) / step) + 1 }, (_, i) => i * step).filter(p => p < length);
@@ -158,7 +162,7 @@ export function CircularMap({ document, selection, onSelect, orfs = [], restrict
   };
 
   return (
-    <section class="grid gap-4 2xl:grid-cols-[minmax(0,1fr)_15rem]" aria-label="Circular plasmid map workspace">
+    <section class={`grid gap-4 ${hideSelectionRail ? '' : '2xl:grid-cols-[minmax(0,1fr)_15rem]'}`} aria-label="Circular plasmid map workspace">
       <div class="min-w-0 rounded-xl border border-slate-200 bg-[#f8fafc] p-3 dark:border-slate-700 dark:bg-slate-950">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
           <span class="font-semibold text-[#172554] dark:text-slate-100">Circular annotation map</span>
@@ -220,7 +224,7 @@ export function CircularMap({ document, selection, onSelect, orfs = [], restrict
             const unique = group.cutCount === 1;
             return <g key={`${first.id}`} role="button" tabIndex={0} aria-label={`${group.names[0]}, cut at ${displayPosition(group.cutPosition)} bp`} onClick={selectSite} onKeyDown={event => activate(event, selectSite)} class={INTERACTIVE_CLASS}>
               <polyline points={`${label.rim.x},${label.rim.y} ${label.elbow.x},${label.elbow.y} ${label.anchor.x - label.side * 4},${label.anchor.y}`} fill="none" stroke="#94a3b8" stroke-width="0.8" />
-              <text x={label.anchor.x} y={label.anchor.y} dominant-baseline="middle" text-anchor={label.side === 1 ? 'start' : 'end'} font-size="12.5" font-weight={unique ? 700 : 500} fill={INK}>{label.text}</text>
+              <text x={label.anchor.x} y={label.anchor.y} dominant-baseline="middle" text-anchor={label.side === 1 ? 'start' : 'end'} font-size={12.5 * labelScale} font-weight={unique ? 700 : 500} fill={INK}>{label.text}</text>
               <title>{group.names.join(', ')} cut at {displayPosition(group.cutPosition)} bp{group.cutCount > 1 ? ` (${group.cutCount} sites)` : ' (unique)'}</title>
             </g>;
           })}
@@ -237,11 +241,11 @@ export function CircularMap({ document, selection, onSelect, orfs = [], restrict
         </svg>
       </div>
 
-      <aside data-testid="plasmid-selection" aria-live="polite" class="min-h-24 rounded-xl border border-[#cbd5e1] bg-white p-4 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900 2xl:w-60">
+      {!hideSelectionRail && <aside data-testid="plasmid-selection" aria-live="polite" class="min-h-24 rounded-xl border border-[#cbd5e1] bg-white p-4 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900 2xl:w-60">
         <p class="mb-2 text-xs font-semibold text-slate-600 dark:text-slate-400">Selection</p>
         <p class="font-semibold text-[#172554] dark:text-slate-100">{status.name}</p>
         <p class="mt-1 font-mono text-xs text-slate-600 dark:text-slate-400">{status.range}</p>
-      </aside>
+      </aside>}
     </section>
   );
 }

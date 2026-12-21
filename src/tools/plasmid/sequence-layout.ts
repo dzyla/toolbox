@@ -5,7 +5,7 @@ import type { Annotation } from '@/core/plasmid/model';
 
 export type Frame = 1 | 2 | 3 | -1 | -2 | -3;
 
-export interface CutLabel { position: number; text: string; bold: boolean }
+export interface CutLabel { position: number; text: string; bold: boolean; /** Recognition site, so a double-click on the label can select it. */ start?: number; end?: number }
 export interface PlacedLabel extends CutLabel { col: number; level: number }
 export interface Bar { id: string; name: string; color: string; strand: 1 | -1 | 0; col: number; width: number; lane: number; contLeft: boolean; contRight: boolean; type: string }
 export interface Row {

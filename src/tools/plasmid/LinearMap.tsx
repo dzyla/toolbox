@@ -17,6 +17,8 @@ export interface LinearMapProps {
   onShowOrfsChange?: (show: boolean) => void;
   /** Names a selection that is not a feature (for example a junction) in the selection panel. */
   selectionLabel?: string;
+  hideSelectionRail?: boolean;
+  labelScale?: number;
 }
 
 const COBALT = '#2563eb';
@@ -69,7 +71,7 @@ function activate(event: KeyboardEvent, callback: () => void) {
 }
 
 /** Canonical-document linear renderer that preserves compound annotation segments. */
-export function LinearMap({ document, selection, onSelect, orfs = [], restrictionSites = [], showRestrictions: restrictionsProp, onShowRestrictionsChange, showOrfs: orfsProp, onShowOrfsChange, selectionLabel: customLabel }: LinearMapProps) {
+export function LinearMap({ document, selection, onSelect, orfs = [], restrictionSites = [], showRestrictions: restrictionsProp, onShowRestrictionsChange, showOrfs: orfsProp, onShowOrfsChange, selectionLabel: customLabel, hideSelectionRail = false }: LinearMapProps) {
   const [showOrfs, toggleOrfs] = useControllableFlag(orfsProp, onShowOrfsChange, true);
   const [showRestrictions, toggleRestrictions] = useControllableFlag(restrictionsProp, onShowRestrictionsChange, true);
   const length = document.sequence.length;
@@ -87,7 +89,7 @@ export function LinearMap({ document, selection, onSelect, orfs = [], restrictio
   const height = Math.max(230, featureTop + laneCount * 28 + 88);
 
   return (
-    <section class="grid gap-4 lg:grid-cols-[minmax(0,1fr)_15rem]" aria-label="Linear plasmid map workspace">
+    <section class={`grid gap-4 ${hideSelectionRail ? '' : 'lg:grid-cols-[minmax(0,1fr)_15rem]'}`} aria-label="Linear plasmid map workspace">
       <div class="min-w-0 rounded-xl border border-slate-200 bg-[#f8fafc] p-3 dark:border-slate-700 dark:bg-slate-950">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
           <span class="font-semibold text-[#172554] dark:text-slate-100">Linear annotation map</span>
@@ -131,11 +133,11 @@ export function LinearMap({ document, selection, onSelect, orfs = [], restrictio
           </svg>
         </div>
       </div>
-      <aside data-testid="plasmid-selection" aria-live="polite" class="min-h-24 rounded-xl border border-[#cbd5e1] bg-white p-4 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900 lg:w-60">
+      {!hideSelectionRail && <aside data-testid="plasmid-selection" aria-live="polite" class="min-h-24 rounded-xl border border-[#cbd5e1] bg-white p-4 text-sm shadow-sm dark:border-slate-700 dark:bg-slate-900 lg:w-60">
         <p class="mb-2 text-xs font-semibold text-slate-600 dark:text-slate-400">Selection</p>
         <p class="font-semibold text-[#172554] dark:text-slate-100">{status.name}</p>
         <p class="mt-1 font-mono text-xs text-slate-600 dark:text-slate-400">{status.range}</p>
-      </aside>
+      </aside>}
     </section>
   );
 }

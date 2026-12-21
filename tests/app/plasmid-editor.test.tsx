@@ -13,6 +13,7 @@ function open() {
   return view;
 }
 const viewport = () => screen.getByTestId('plasmid-sequence-viewport');
+const input = () => screen.getByLabelText('Sequence input');
 const status = () => screen.getByTestId('sequence-status').textContent ?? '';
 const summaryBp = () => screen.getByRole('heading', { level: 2, name: PUC.name }).nextElementSibling!.textContent!;
 
@@ -20,7 +21,7 @@ describe('Plasmid editor', () => {
   it('starts locked and refuses typing with an explanation', () => {
     open();
     expect(status()).toContain('editing locked');
-    fireEvent.keyDown(viewport(), { key: 'A' });
+    fireEvent.keyDown(input(), { key: 'A' });
     expect(screen.getByRole('alert').textContent).toMatch(/locked/i);
     expect(summaryBp()).toContain(`${PUC.length.toLocaleString()} bp`);
   });
@@ -28,15 +29,15 @@ describe('Plasmid editor', () => {
   it('types, deletes and undoes once unlocked, and records every edit in History', () => {
     open();
     fireEvent.click(screen.getByRole('button', { name: 'Unlock editing' }));
-    fireEvent.keyDown(viewport(), { key: 'G' });
-    fireEvent.keyDown(viewport(), { key: 'g' });
+    fireEvent.keyDown(input(), { key: 'G' });
+    fireEvent.keyDown(input(), { key: 'g' });
     expect(summaryBp()).toContain(`${(PUC.length + 2).toLocaleString()} bp`);
     expect(status()).toContain('Caret before base 3');
-    fireEvent.keyDown(viewport(), { key: 'Backspace' });
+    fireEvent.keyDown(input(), { key: 'Backspace' });
     expect(summaryBp()).toContain(`${(PUC.length + 1).toLocaleString()} bp`);
-    fireEvent.keyDown(viewport(), { key: 'z', ctrlKey: true });
+    fireEvent.keyDown(input(), { key: 'z', ctrlKey: true });
     expect(summaryBp()).toContain(`${(PUC.length + 2).toLocaleString()} bp`);
-    fireEvent.keyDown(viewport(), { key: 'y', ctrlKey: true });
+    fireEvent.keyDown(input(), { key: 'y', ctrlKey: true });
     expect(summaryBp()).toContain(`${(PUC.length + 1).toLocaleString()} bp`);
     fireEvent.click(screen.getByRole('tab', { name: 'History' }));
     const list = within(screen.getByRole('region', { name: 'History' })).getByRole('list');
@@ -49,22 +50,22 @@ describe('Plasmid editor', () => {
   it('rejects typing that is not a base and keeps the document', () => {
     open();
     fireEvent.click(screen.getByRole('button', { name: 'Unlock editing' }));
-    fireEvent.keyDown(viewport(), { key: 'Z' });
-    fireEvent.keyDown(viewport(), { key: '5' });
+    fireEvent.keyDown(input(), { key: 'Z' });
+    fireEvent.keyDown(input(), { key: '5' });
     expect(summaryBp()).toContain(`${PUC.length.toLocaleString()} bp`);
   });
 
   it('pastes DNA over a selection and cuts it back out', () => {
     open();
     fireEvent.click(screen.getByRole('button', { name: 'Unlock editing' }));
-    fireEvent.keyDown(viewport(), { key: 'a', ctrlKey: true });
+    fireEvent.keyDown(input(), { key: 'a', ctrlKey: true });
     expect(status()).toContain(`${PUC.length.toLocaleString()} bp selected`);
     const data = new Map<string, string>([['text/plain', '>x\nATGAAATAG']]);
-    fireEvent.paste(viewport(), { clipboardData: { getData: (t: string) => data.get(t) ?? '' } });
+    fireEvent.paste(input(), { clipboardData: { getData: (t: string) => data.get(t) ?? '' } });
     expect(summaryBp()).toContain('9 bp');
     const out = new Map<string, string>();
-    fireEvent.keyDown(viewport(), { key: 'a', ctrlKey: true });
-    fireEvent.cut(viewport(), { clipboardData: { setData: (t: string, v: string) => out.set(t, v) } });
+    fireEvent.keyDown(input(), { key: 'a', ctrlKey: true });
+    fireEvent.cut(input(), { clipboardData: { setData: (t: string, v: string) => out.set(t, v) } });
     expect(out.get('text/plain')).toBe('ATGAAATAG');
   });
 
@@ -134,5 +135,73 @@ describe('Plasmid editor tabs', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Features' }));
     fireEvent.click(screen.getByRole('button', { name: /Find \d+ not yet annotated/ }));
     expect(screen.getAllByText(/T7 Promoter/).length).toBeGreaterThan(0);
+  });
+});
+
+describe('Plasmid editor copy and selection', () => {
+  const pick = (a: number, b: number) => {
+    const at = (boundary: number) => ({ clientX: 64 + boundary * 7.8, clientY: 5, pointerId: 1, button: 0 });
+    fireEvent.pointerDown(viewport(), at(a));
+    fireEvent.pointerMove(viewport(), at(b));
+    fireEvent.pointerUp(viewport(), at(b));
+  };
+
+  it('copies the selection through the clipboard event and says so', () => {
+    open();
+    pick(0, 12);
+    expect(status()).toContain('12 bp selected');
+    const out = new Map<string, string>();
+    fireEvent.copy(input(), { clipboardData: { setData: (t: string, v: string) => out.set(t, v) } });
+    expect(out.get('text/plain')).toBe(PUC.seq.slice(0, 12));
+    expect(screen.getByTestId('copy-toast').textContent).toBe('Copied 12 bp');
+  });
+
+  it('keeps the selected DNA in the hidden input so the browser Copy command works', () => {
+    open();
+    pick(0, 10);
+    expect((input() as HTMLTextAreaElement).value).toBe(PUC.seq.slice(0, 10));
+  });
+
+  it('offers every copy format from a Copy menu', async () => {
+    open();
+    pick(0, 9);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t: string) => { written.push(t); return Promise.resolve(); } }, configurable: true });
+    const written: string[] = [];
+    fireEvent.click(screen.getByRole('button', { name: /Copy ▾/ }));
+    const menu = screen.getByRole('menu', { name: 'Copy options' });
+    expect(within(menu).getAllByRole('menuitem').map(i => i.textContent)).toEqual(expect.arrayContaining([expect.stringContaining('Copy DNA'), expect.stringContaining('Copy reverse complement'), expect.stringContaining('Copy as FASTA'), expect.stringContaining('Copy translation')]));
+    fireEvent.click(within(menu).getByRole('menuitem', { name: /Copy as FASTA/ }));
+    await Promise.resolve(); await Promise.resolve();
+    expect(written[0]).toBe(`>${PUC.name}:1-9\n${PUC.seq.slice(0, 9)}\n`);
+  });
+
+  it('opens a context menu on right click with copy, paste and select-all', () => {
+    open();
+    fireEvent.contextMenu(viewport(), { clientX: 200, clientY: 40 });
+    const menu = screen.getByRole('menu', { name: 'Sequence actions' });
+    expect(within(menu).getByRole('menuitem', { name: /Select all/ })).toBeTruthy();
+    expect((within(menu).getByRole('menuitem', { name: /Paste/ }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(within(menu).getByRole('menuitem', { name: /Select all/ }));
+    expect(status()).toContain(`${PUC.length.toLocaleString()} bp selected`);
+  });
+
+  it('double-click selects the feature under the pointer', () => {
+    open();
+    const bar = viewport().querySelector<HTMLElement>('[data-annotation-id]')!;
+    const first = PUC.features.find(f => f.name === (bar.getAttribute('aria-label') ?? '').replace('Feature ', ''));
+    expect(first).toBeTruthy();
+    fireEvent.pointerDown(bar, { button: 0, pointerId: 1 });
+    expect(status()).toContain(`${first!.end - first!.start + 1} bp selected`);
+  });
+
+  it('Ctrl+C on the page copies a selection made on the map', async () => {
+    open();
+    const written: string[] = [];
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText: (t: string) => { written.push(t); return Promise.resolve(); } }, configurable: true });
+    pick(0, 8);
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    fireEvent.keyDown(document.body, { key: 'c', ctrlKey: true });
+    await Promise.resolve(); await Promise.resolve();
+    expect(written).toEqual([PUC.seq.slice(0, 8)]);
   });
 });

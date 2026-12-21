@@ -382,6 +382,9 @@ function pickBases(first: number, last: number) {
   fireEvent.pointerUp(viewport, at(last));
 }
 
+
+const tableButton = (name: RegExp) => within(screen.getByRole('table', { name: 'Annotations' })).getByRole('button', { name });
+
 describe('Plasmid Viewer tool view', () => {
   it('selects a canonical circular annotation with its one-based display coordinates', () => {
     render(<CircularMapHarness />);
@@ -521,14 +524,14 @@ describe('Plasmid Viewer tool view', () => {
     render(<PlasmidView />);
     openText(IMPORTED_GENBANK);
     fireEvent.click(screen.getByRole('tab', { name: 'Features' }));
-    fireEvent.click(screen.getByRole('button', { name: /Imported annotation, 2–8/ }));
+    fireEvent.click(tableButton(/Imported annotation, 2–8/));
     fireEvent.input(screen.getByLabelText('Annotation name'), { target: { value: 'Renamed annotation' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save annotation' }));
-    expect(screen.getByRole('button', { name: /Renamed annotation, 2–8/ })).toBeTruthy();
+    expect(tableButton(/Renamed annotation, 2–8/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(screen.getByRole('button', { name: /Imported annotation, 2–8/ })).toBeTruthy();
+    expect(tableButton(/Imported annotation, 2–8/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Redo' }));
-    expect(screen.getByRole('button', { name: /Renamed annotation, 2–8/ })).toBeTruthy();
+    expect(tableButton(/Renamed annotation, 2–8/)).toBeTruthy();
   });
 });
 
@@ -551,7 +554,7 @@ describe('Composed document workspace', () => {
     render(<PlasmidView projectId={saved.id} />);
     expect(await screen.findByText(/Restored local project/)).toBeTruthy();
     fireEvent.click(screen.getByRole('tab', { name: 'Features' }));
-    expect(screen.getByRole('button', { name: /Selected base, 2–2/ })).toBeTruthy();
+    expect(tableButton(/Selected base, 2–2/)).toBeTruthy();
     expect((screen.getByRole('button', { name: 'Undo' }) as HTMLButtonElement).disabled).toBe(true);
   });
 
@@ -608,7 +611,7 @@ describe('Composed document workspace', () => {
       render(<PlasmidView />);
       openText(IMPORTED_GENBANK);
       fireEvent.click(screen.getByRole('tab', { name: 'Features' }));
-      fireEvent.click(screen.getByRole('button', { name: /Imported annotation, 2–8/ }));
+      fireEvent.click(tableButton(/Imported annotation, 2–8/));
       fireEvent.input(screen.getByLabelText('Annotation name'), { target: { value: 'Current annotation' } });
       fireEvent.click(screen.getByRole('button', { name: 'Save annotation' }));
       fireEvent.click(screen.getByRole('button', { name: 'Download GenBank' }));

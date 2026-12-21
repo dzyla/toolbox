@@ -9,7 +9,8 @@ import { newId } from '@/lib/id';
 import type { ToolProps } from '@/tools/registry';
 import { SciencePanel } from '@/app/components/SciencePanel';
 import { initialWorkspace, selectRange, clearSelection, undoWorkspace, redoWorkspace, applyDocumentEdit, restoreVersion, type Selection } from './workspace';
-import { replaceRange } from '@/core/plasmid/edit';
+import { replaceRange, reverseComplementRange, reverseComplementSeq } from '@/core/plasmid/edit';
+import { copyText } from './clipboard';
 import { addAnnotation } from '@/core/plasmid/document';
 import { ImportToolbar } from './ImportToolbar';
 import { CircularMap } from './CircularMap';
@@ -22,12 +23,16 @@ import { AnalysisPanel } from './AnalysisPanel';
 import { SCIENCE } from './science';
 import { restoreDocument } from './restore';
 
-const TABS = ['Circular map', 'Linear map', 'Sequence', 'Enzymes', 'Features', 'Primers', 'Edit', 'Analysis', 'History'] as const;
-type Tab = typeof TABS[number];
+const VIEWS = ['Split view', 'Circular map', 'Linear map', 'Sequence'] as const;
+type View = typeof VIEWS[number];
+const PANELS = ['Features', 'Enzymes', 'Primers', 'Edit', 'Analysis', 'History'] as const;
+type Panel = typeof PANELS[number];
 
 export default function PlasmidView({ projectId }: ToolProps) {
   const [workspace, setWorkspace] = useState(() => initialWorkspace(legacyPlasmidToDocument(PRESET_PLASMIDS[0]!)));
-  const [tab, setTab] = useState<Tab>('Circular map');
+  const [view, setView] = useState<View>('Split view');
+  const [splitMap, setSplitMap] = useState<'circular' | 'linear'>('circular');
+  const [panel, setPanel] = useState<Panel | null>(null);
   const [localProjectId, setLocalProjectId] = useState<string | undefined>();
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
@@ -58,6 +63,23 @@ export default function PlasmidView({ projectId }: ToolProps) {
     });
     return () => { active = false; };
   }, [projectId]);
+
+  // Ctrl+C anywhere in the workspace (for example after clicking a map feature) copies the selected DNA.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'c') return;
+      if ((event.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+      if (globalThis.getSelection?.()?.toString()) return;
+      const sel = workspace.selection;
+      if (!sel || sel.start === sel.end) return;
+      const seq = workspace.document.sequence;
+      const piece = sel.start < sel.end ? seq.slice(sel.start, sel.end) : seq.slice(sel.start) + seq.slice(0, sel.end);
+      event.preventDefault();
+      void copyText(event.shiftKey ? reverseComplementSeq(piece) : piece).then(ok => setNotice(ok ? `Copied ${piece.length.toLocaleString()} bp${event.shiftKey ? ' (reverse complement)' : ''}.` : 'Copy was blocked by the browser.'));
+    };
+    globalThis.document.addEventListener('keydown', onKey);
+    return () => globalThis.document.removeEventListener('keydown', onKey);
+  }, [workspace.selection, workspace.document]);
 
   // Selection never changes these dependencies or the displayed prediction set.
   const orfs = useMemo(() => findDocumentOrfs(document, { minLengthAa: minOrfAa, maxLengthAa: maxOrfAa }), [document, minOrfAa, maxOrfAa]);
@@ -110,37 +132,57 @@ export default function PlasmidView({ projectId }: ToolProps) {
     downloadSvg(svg, `${document.name}_plasmid_map.svg`);
   };
 
-  return <section class="mx-auto max-w-[92rem] space-y-4 p-3 sm:p-4">
-    <header><h1 class="text-xl font-bold sm:text-2xl">⭕ Plasmid Editor &amp; Map</h1><p class="text-sm text-slate-500 dark:text-slate-400">Edit, annotate, digest and export a plasmid. Everything stays on this device.</p></header>
-    <div class="space-y-4 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900 sm:p-4">
-      <ImportToolbar document={document} onOpen={openDocument} onSave={saveLocal} onUndo={() => setWorkspace(undoWorkspace)} onRedo={() => setWorkspace(redoWorkspace)}
+  const undo = () => setWorkspace(undoWorkspace);
+  const redo = () => setWorkspace(redoWorkspace);
+  const mapKind = view === 'Circular map' ? 'circular' : view === 'Linear map' ? 'linear' : splitMap;
+  const split = view === 'Split view';
+  const mapNode = view === 'Sequence' ? null : mapKind === 'circular'
+    ? <CircularMap document={document} selection={workspace.selection} onSelect={onSelect} orfs={showOrfs ? orfs : []} restrictionSites={filteredSites} labelScale={split ? 1.25 : 1} hideSelectionRail={split} />
+    : <LinearMap document={document} selection={workspace.selection} onSelect={onSelect} orfs={showOrfs ? orfs : []} restrictionSites={filteredSites} hideSelectionRail={split} />;
+  const sequenceNode = view === 'Circular map' || view === 'Linear map' ? null
+    : <SequenceEditor document={document} selection={workspace.selection} onSelect={onSelect} onClear={() => setWorkspace(clearSelection)} onEdit={performEdit} onUndo={undo} onRedo={redo} sites={filteredSites} onCaret={setCaret} orfs={orfs}
+      onReverseComplement={(start, end) => { try { commit(reverseComplementRange(document, start, end), `Reverse-complement ${start + 1}–${end}`); setNotice(`Reverse-complemented ${start + 1}–${end}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not reverse-complement.'); } }} />;
+
+  const tabClass = (on: boolean) => `rounded-lg px-3 py-1.5 text-sm focus-visible:outline-2 ${on ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`;
+  return <section class="mx-auto max-w-[110rem] space-y-3 p-2 sm:p-4">
+    <header class="flex flex-wrap items-baseline gap-x-4"><h1 class="text-xl font-bold sm:text-2xl">⭕ Plasmid Editor &amp; Map</h1><p class="text-sm text-slate-500 dark:text-slate-400">Edit, annotate, digest and export a plasmid. Everything stays on this device.</p></header>
+    <div class="space-y-3 rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900 sm:p-4">
+      <ImportToolbar document={document} onOpen={openDocument} onSave={saveLocal} onUndo={undo} onRedo={redo}
         canUndo={workspace.history.past.length > 0} canRedo={workspace.history.future.length > 0}
-        onExportSvg={exportSvg} canExportSvg={tab === 'Circular map' || tab === 'Linear map'} notice={notice} error={error} onError={setError} />
-      <section aria-label="Analysis settings" class="flex flex-wrap items-end gap-4 rounded-xl bg-slate-50 p-3 text-sm dark:bg-slate-950">
-        <label>Minimum ORF size (aa)<input class="block w-28 rounded border border-slate-300 bg-transparent px-2 py-1" type="number" min="1" value={minOrfAa} onInput={event => setMinOrfAa(Math.max(1, Math.floor(Number(event.currentTarget.value) || 1)))} /></label>
-        <label>Maximum ORF size (aa)<input class="block w-28 rounded border border-slate-300 bg-transparent px-2 py-1" type="number" min="0" value={maxOrfAa} onInput={event => setMaxOrfAa(Math.max(0, Math.floor(Number(event.currentTarget.value) || 0)))} /></label>
-        <span class="text-xs text-slate-500 dark:text-slate-400">Maximum 0 means unlimited</span>
-        <label>Restriction sites<select class="block rounded border border-slate-300 bg-transparent px-2 py-1" value={restrictionFilter} onChange={event => setRestrictionFilter(event.currentTarget.value as SiteFilter | 'unique6')}><option value="unique6">Unique 6+ cutters</option><option value="unique">All unique cutters</option><option value="dual">Dual cutters</option><option value="all">All sites</option><option value="custom">My enzyme list</option><option value="none">Hidden</option></select></label>
-        <label class="flex items-center gap-2"><input type="checkbox" checked={showOrfs} onChange={event => setShowOrfs(event.currentTarget.checked)} />Show predicted ORFs on maps</label>
-        <p data-testid="plasmid-orf-summary" class="font-mono text-sm">{orfs.length} ORFs · {calculateGC(document.sequence).toFixed(1)}% GC</p>
+        onExportSvg={exportSvg} canExportSvg={view !== 'Sequence'} notice={notice} error={error} onError={setError} />
+      <section aria-label="Analysis settings" class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-slate-50 px-3 py-2 text-sm dark:bg-slate-950">
+        <label class="flex items-center gap-2">Restriction sites<select class="rounded border border-slate-300 bg-transparent px-2 py-1" value={restrictionFilter} onChange={event => setRestrictionFilter(event.currentTarget.value as SiteFilter | 'unique6')}><option value="unique6">Unique 6+ cutters</option><option value="unique">All unique cutters</option><option value="dual">Dual cutters</option><option value="all">All sites</option><option value="custom">My enzyme list</option><option value="none">Hidden</option></select></label>
+        <label class="flex items-center gap-2"><input type="checkbox" checked={showOrfs} onChange={event => setShowOrfs(event.currentTarget.checked)} />Predicted ORFs on maps</label>
+        <label class="flex items-center gap-2">ORF size (aa) <input aria-label="Minimum ORF size (aa)" class="w-20 rounded border border-slate-300 bg-transparent px-2 py-1" type="number" min="1" value={minOrfAa} onInput={event => setMinOrfAa(Math.max(1, Math.floor(Number(event.currentTarget.value) || 1)))} /> to <input aria-label="Maximum ORF size (aa)" class="w-20 rounded border border-slate-300 bg-transparent px-2 py-1" type="number" min="0" value={maxOrfAa} onInput={event => setMaxOrfAa(Math.max(0, Math.floor(Number(event.currentTarget.value) || 0)))} /> <span class="text-xs text-slate-500">(0 = no maximum)</span></label>
+        <p data-testid="plasmid-orf-summary" class="ml-auto font-mono text-sm">{orfs.length} ORFs · {calculateGC(document.sequence).toFixed(1)}% GC</p>
       </section>
-      <div role="tablist" aria-label="Plasmid views" class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
-        {TABS.map(name => <button key={name} id={`plasmid-tab-${TABS.indexOf(name)}`} role="tab" aria-selected={tab === name} aria-controls="plasmid-panel" class={`rounded-lg px-3 py-2 text-sm focus-visible:outline-2 ${tab === name ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'}`} onClick={() => setTab(name)}>{name}</button>)}
+      <div role="tablist" aria-label="Plasmid views" class="flex flex-wrap items-center gap-2">
+        {VIEWS.map(name => <button key={name} role="tab" aria-selected={view === name} class={tabClass(view === name)} onClick={() => setView(name)}>{name}</button>)}
+        {split && <span class="ml-2 inline-flex rounded-lg border border-slate-200 p-0.5 dark:border-slate-700" role="group" aria-label="Map style">
+          {(['circular', 'linear'] as const).map(k => <button key={k} type="button" aria-pressed={splitMap === k} class={`rounded-md px-2.5 py-1 text-xs ${splitMap === k ? 'bg-slate-200 dark:bg-slate-700' : ''}`} onClick={() => setSplitMap(k)}>{k === 'circular' ? 'Circular' : 'Linear'}</button>)}
+        </span>}
       </div>
-      <div class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div id="plasmid-panel" role="tabpanel" aria-labelledby={`plasmid-tab-${TABS.indexOf(tab)}`} class="min-w-0" ref={mapRef}>
-          {tab === 'Circular map' && <CircularMap document={document} selection={workspace.selection} onSelect={onSelect} orfs={showOrfs ? orfs : []} restrictionSites={filteredSites} />}
-          {tab === 'Linear map' && <LinearMap document={document} selection={workspace.selection} onSelect={onSelect} orfs={showOrfs ? orfs : []} restrictionSites={filteredSites} />}
-          {tab === 'Sequence' && <SequenceEditor document={document} selection={workspace.selection} onSelect={onSelect} onClear={() => setWorkspace(clearSelection)} onEdit={performEdit} onUndo={() => setWorkspace(undoWorkspace)} onRedo={() => setWorkspace(redoWorkspace)} sites={filteredSites} onCaret={setCaret} />}
-          {tab === 'Enzymes' && <EnzymePanel document={document} filter={restrictionFilter === 'unique6' ? 'unique' : restrictionFilter} onFilter={setRestrictionFilter} custom={customEnzymes} onCustom={setCustomEnzymes} onSelect={onSelect} />}
-          {tab === 'Features' && <div class="space-y-6">
-            <FeaturePanel document={document} onAdd={(list, label) => { try { let d = document; for (const a of list) d = addAnnotation(d, a); commit(d, label); setNotice(`${label}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not add features.'); } }} />
-            <AnnotationTable document={document} selection={workspace.selection} onSelect={onSelect} />
+      <div class={split ? 'grid items-start gap-3 xl:grid-cols-2' : ''}>
+        {mapNode && <div ref={mapRef} class="min-w-0">{mapNode}</div>}
+        {sequenceNode && <div class="min-w-0">{sequenceNode}</div>}
+      </div>
+      <div class="grid items-start gap-3 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div class="min-w-0 space-y-3">
+          <div role="tablist" aria-label="Plasmid panels" class="flex flex-wrap gap-2 border-t border-slate-200 pt-3 dark:border-slate-700">
+            {PANELS.map(name => <button key={name} role="tab" aria-selected={panel === name} aria-controls="plasmid-panel" class={tabClass(panel === name)} onClick={() => setPanel(panel === name ? null : name)}>{name}</button>)}
+            {!panel && <span class="self-center text-xs text-slate-500 dark:text-slate-400">Choose a panel: features, enzymes and digest, primers, insert and transform tools, ORFs, history.</span>}
+          </div>
+          {panel && <div id="plasmid-panel" role="tabpanel" class="min-w-0 rounded-xl border border-slate-200 p-3 dark:border-slate-700">
+            {panel === 'Enzymes' && <EnzymePanel document={document} filter={restrictionFilter === 'unique6' ? 'unique' : restrictionFilter} onFilter={setRestrictionFilter} custom={customEnzymes} onCustom={setCustomEnzymes} onSelect={onSelect} />}
+            {panel === 'Features' && <div class="space-y-6">
+              <FeaturePanel document={document} onAdd={(list, label) => { try { let d = document; for (const a of list) d = addAnnotation(d, a); commit(d, label); setNotice(`${label}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not add features.'); } }} />
+              <AnnotationTable document={document} selection={workspace.selection} onSelect={onSelect} />
+            </div>}
+            {panel === 'Primers' && <PrimerPanel document={document} onSelect={onSelect} onAdd={a => { try { commit(addAnnotation(document, a), `Add primer ${a.name}`); setNotice(`Added primer ${a.name}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not add the primer.'); } }} />}
+            {panel === 'Edit' && <EditPanel document={document} selection={workspace.selection} caret={Math.min(caret, document.sequence.length)} onEdit={performEdit} onReplaceDocument={(d, label) => { commit(d, label); setNotice(`${label}.`); }} />}
+            {panel === 'History' && <HistoryPanel workspace={workspace} onRestore={index => setWorkspace(current => restoreVersion(current, index))} />}
+            {panel === 'Analysis' && <AnalysisPanel workspace={workspace} onWorkspaceChange={setWorkspace} orfs={orfs} restrictionSites={filteredSites} />}
           </div>}
-          {tab === 'Primers' && <PrimerPanel document={document} onSelect={onSelect} onAdd={a => { try { commit(addAnnotation(document, a), `Add primer ${a.name}`); setNotice(`Added primer ${a.name}.`); } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not add the primer.'); } }} />}
-          {tab === 'Edit' && <EditPanel document={document} selection={workspace.selection} caret={Math.min(caret, document.sequence.length)} onEdit={performEdit} onReplaceDocument={(d, label) => { commit(d, label); setNotice(`${label}.`); }} />}
-          {tab === 'History' && <HistoryPanel workspace={workspace} onRestore={index => setWorkspace(current => restoreVersion(current, index))} />}
-          {tab === 'Analysis' && <AnalysisPanel workspace={workspace} onWorkspaceChange={setWorkspace} orfs={orfs} restrictionSites={filteredSites} />}
         </div>
         <div class="max-h-[40rem] overflow-y-auto"><AnnotationInspector workspace={workspace} onWorkspaceChange={setWorkspace} orfs={orfs} /></div>
       </div>
