@@ -1,0 +1,3573 @@
+{
+ "_source": "Kazusa DNA Research Institute Codon Usage Database (Nakamura et al. 2000, Nucleic Acids Res 28:292), fetched by scripts/data/build-codon-usage-extra.py",
+ "labels": {
+  "dmelanogaster": "Drosophila melanogaster (S2 / fly)",
+  "mouse": "Mus musculus (mouse)",
+  "cho": "Cricetulus griseus (CHO)",
+  "pichia": "Komagataella pastoris (Pichia pastoris)",
+  "bsubtilis": "Bacillus subtilis",
+  "athaliana": "Arabidopsis thaliana",
+  "celegans": "Caenorhabditis elegans",
+  "zebrafish": "Danio rerio (zebrafish)",
+  "xenopus": "Xenopus laevis",
+  "spombe": "Schizosaccharomyces pombe",
+  "tobacco": "Nicotiana tabacum"
+ },
+ "headers": {
+  "dmelanogaster": "Drosophila melanogaster [gbinv]: 42417 CDS's (21945319 codons)",
+  "mouse": "Mus musculus [gbrod]: 53036 CDS's (24533776 codons)",
+  "cho": "Cricetulus griseus [gbrod]: 331 CDS's (153527 codons)",
+  "pichia": "Pichia pastoris [gbpln]: 137 CDS's (81301 codons)",
+  "bsubtilis": "Bacillus subtilis [gbbct]: 2529 CDS's (815445 codons)",
+  "athaliana": "Arabidopsis thaliana [gbpln]: 80395 CDS's (31098475 codons)",
+  "celegans": "Caenorhabditis elegans [gbinv]: 24994 CDS's (11197796 codons)",
+  "zebrafish": "Danio rerio [gbvrt]: 19062 CDS's (8042248 codons)",
+  "xenopus": "Xenopus laevis [gbvrt]: 13021 CDS's (5662188 codons)",
+  "spombe": "Schizosaccharomyces pombe [gbpln]: 6109 CDS's (2859399 codons)",
+  "tobacco": "Nicotiana tabacum [gbpln]: 1534 CDS's (609684 codons)"
+ },
+ "tables": {
+  "dmelanogaster": {
+   "TTT": {
+    "aa": "F",
+    "fraction": 0.38,
+    "frequencyPerThousand": 13.2
+   },
+   "TCT": {
+    "aa": "S",
+    "fraction": 0.08,
+    "frequencyPerThousand": 7.0
+   },
+   "TAT": {
+    "aa": "Y",
+    "fraction": 0.37,
+    "frequencyPerThousand": 10.8
+   },
+   "TGT": {
+    "aa": "C",
+    "fraction": 0.29,
+    "frequencyPerThousand": 5.4
+   },
+   "TTC": {
+    "aa": "F",
+    "fraction": 0.62,
+    "frequencyPerThousand": 21.8
+   },
+   "TCC": {
+    "aa": "S",
+    "fraction": 0.24,
+    "frequencyPerThousand": 19.6
+   },
+   "TAC": {
+    "aa": "Y",
+    "fraction": 0.63,
+    "frequencyPerThousand": 18.4
+   },
+   "TGC": {
+    "aa": "C",
+    "fraction": 0.71,
+    "frequencyPerThousand": 13.2
+   },
+   "TTA": {
+    "aa": "L",
+    "fraction": 0.05,
+    "frequencyPerThousand": 4.5
+   },
+   "TCA": {
+    "aa": "S",
+    "fraction": 0.09,
+    "frequencyPerThousand": 7.8
+   },
+   "TAA": {
+    "aa": "*",
+    "fraction": 0.41,
+    "frequencyPerThousand": 0.8
+   },
+   "TGA": {
+    "aa": "*",
+    "fraction": 0.25,
+    "frequencyPerThousand": 0.5
+   },
+   "TTG": {
+    "aa": "L",
+    "fraction": 0.18,
+    "frequencyPerThousand": 16.1
+   },
+   "TCG": {
+    "aa": "S",
+    "fraction": 0.2,
+    "frequencyPerThousand": 16.6
+   },
+   "TAG": {
+    "aa": "*",
+    "fraction": 0.33,
+    "frequencyPerThousand": 0.7
+   },
+   "TGG": {
+    "aa": "W",
+    "fraction": 1.0,
+    "frequencyPerThousand": 9.9
+   },
+   "CTT": {
+    "aa": "L",
+    "fraction": 0.1,
+    "frequencyPerThousand": 9.0
+   },
+   "CCT": {
+    "aa": "P",
+    "fraction": 0.13,
+    "frequencyPerThousand": 6.9
+   },
+   "CAT": {
+    "aa": "H",
+    "fraction": 0.4,
+    "frequencyPerThousand": 10.8
+   },
+   "CGT": {
+    "aa": "R",
+    "fraction": 0.16,
+    "frequencyPerThousand": 8.8
+   },
+   "CTC": {
+    "aa": "L",
+    "fraction": 0.15,
+    "frequencyPerThousand": 13.8
+   },
+   "CCC": {
+    "aa": "P",
+    "fraction": 0.33,
+    "frequencyPerThousand": 18.1
+   },
+   "CAC": {
+    "aa": "H",
+    "fraction": 0.6,
+    "frequencyPerThousand": 16.2
+   },
+   "CGC": {
+    "aa": "R",
+    "fraction": 0.33,
+    "frequencyPerThousand": 18.0
+   },
+   "CTA": {
+    "aa": "L",
+    "fraction": 0.09,
+    "frequencyPerThousand": 8.2
+   },
+   "CCA": {
+    "aa": "P",
+    "fraction": 0.25,
+    "frequencyPerThousand": 13.5
+   },
+   "CAA": {
+    "aa": "Q",
+    "fraction": 0.3,
+    "frequencyPerThousand": 15.6
+   },
+   "CGA": {
+    "aa": "R",
+    "fraction": 0.15,
+    "frequencyPerThousand": 8.4
+   },
+   "CTG": {
+    "aa": "L",
+    "fraction": 0.43,
+    "frequencyPerThousand": 38.2
+   },
+   "CCG": {
+    "aa": "P",
+    "fraction": 0.29,
+    "frequencyPerThousand": 15.8
+   },
+   "CAG": {
+    "aa": "Q",
+    "fraction": 0.7,
+    "frequencyPerThousand": 36.1
+   },
+   "CGG": {
+    "aa": "R",
+    "fraction": 0.15,
+    "frequencyPerThousand": 8.2
+   },
+   "ATT": {
+    "aa": "I",
+    "fraction": 0.34,
+    "frequencyPerThousand": 16.6
+   },
+   "ACT": {
+    "aa": "T",
+    "fraction": 0.17,
+    "frequencyPerThousand": 9.5
+   },
+   "AAT": {
+    "aa": "N",
+    "fraction": 0.44,
+    "frequencyPerThousand": 21.0
+   },
+   "AGT": {
+    "aa": "S",
+    "fraction": 0.14,
+    "frequencyPerThousand": 11.5
+   },
+   "ATC": {
+    "aa": "I",
+    "fraction": 0.47,
+    "frequencyPerThousand": 22.9
+   },
+   "ACC": {
+    "aa": "T",
+    "fraction": 0.38,
+    "frequencyPerThousand": 21.3
+   },
+   "AAC": {
+    "aa": "N",
+    "fraction": 0.56,
+    "frequencyPerThousand": 26.2
+   },
+   "AGC": {
+    "aa": "S",
+    "fraction": 0.25,
+    "frequencyPerThousand": 20.4
+   },
+   "ATA": {
+    "aa": "I",
+    "fraction": 0.19,
+    "frequencyPerThousand": 9.5
+   },
+   "ACA": {
+    "aa": "T",
+    "fraction": 0.2,
+    "frequencyPerThousand": 11.0
+   },
+   "AAA": {
+    "aa": "K",
+    "fraction": 0.3,
+    "frequencyPerThousand": 17.0
+   },
+   "AGA": {
+    "aa": "R",
+    "fraction": 0.09,
+    "frequencyPerThousand": 5.1
+   },
+   "ATG": {
+    "aa": "M",
+    "fraction": 1.0,
+    "frequencyPerThousand": 23.6
+   },
+   "ACG": {
+    "aa": "T",
+    "fraction": 0.26,
+    "frequencyPerThousand": 14.4
+   },
+   "AAG": {
+    "aa": "K",
+    "fraction": 0.7,
+    "frequencyPerThousand": 39.5
+   },
+   "AGG": {
+    "aa": "R",
+    "fraction": 0.11,
+    "frequencyPerThousand": 6.3
+   },
+   "GTT": {
+    "aa": "V",
+    "fraction": 0.19,
+    "frequencyPerThousand": 11.0
+   },
+   "GCT": {
+    "aa": "A",
+    "fraction": 0.19,
+    "frequencyPerThousand": 14.4
+   },
+   "GAT": {
+    "aa": "D",
+    "fraction": 0.53,
+    "frequencyPerThousand": 27.6
+   },
+   "GGT": {
+    "aa": "G",
+    "fraction": 0.21,
+    "frequencyPerThousand": 13.3
+   },
+   "GTC": {
+    "aa": "V",
+    "fraction": 0.24,
+    "frequencyPerThousand": 13.9
+   },
+   "GCC": {
+    "aa": "A",
+    "fraction": 0.45,
+    "frequencyPerThousand": 33.6
+   },
+   "GAC": {
+    "aa": "D",
+    "fraction": 0.47,
+    "frequencyPerThousand": 24.6
+   },
+   "GGC": {
+    "aa": "G",
+    "fraction": 0.43,
+    "frequencyPerThousand": 26.7
+   },
+   "GTA": {
+    "aa": "V",
+    "fraction": 0.11,
+    "frequencyPerThousand": 6.4
+   },
+   "GCA": {
+    "aa": "A",
+    "fraction": 0.17,
+    "frequencyPerThousand": 12.8
+   },
+   "GAA": {
+    "aa": "E",
+    "fraction": 0.33,
+    "frequencyPerThousand": 21.1
+   },
+   "GGA": {
+    "aa": "G",
+    "fraction": 0.29,
+    "frequencyPerThousand": 18.0
+   },
+   "GTG": {
+    "aa": "V",
+    "fraction": 0.47,
+    "frequencyPerThousand": 27.8
+   },
+   "GCG": {
+    "aa": "A",
+    "fraction": 0.19,
+    "frequencyPerThousand": 14.0
+   },
+   "GAG": {
+    "aa": "E",
+    "fraction": 0.67,
+    "frequencyPerThousand": 42.5
+   },
+   "GGG": {
+    "aa": "G",
+    "fraction": 0.07,
+    "frequencyPerThousand": 4.7
+   }
+  },
+  "mouse": {
+   "TTT": {
+    "aa": "F",
+    "fraction": 0.44,
+    "frequencyPerThousand": 17.2
+   },
+   "TCT": {
+    "aa": "S",
+    "fraction": 0.2,
+    "frequencyPerThousand": 16.2
+   },
+   "TAT": {
+    "aa": "Y",
+    "fraction": 0.43,
+    "frequencyPerThousand": 12.2
+   },
+   "TGT": {
+    "aa": "C",
+    "fraction": 0.48,
+    "frequencyPerThousand": 11.4
+   },
+   "TTC": {
+    "aa": "F",
+    "fraction": 0.56,
+    "frequencyPerThousand": 21.8
+   },
+   "TCC": {
+    "aa": "S",
+    "fraction": 0.22,
+    "frequencyPerThousand": 18.1
+   },
+   "TAC": {
+    "aa": "Y",
+    "fraction": 0.57,
+    "frequencyPerThousand": 16.1
+   },
+   "TGC": {
+    "aa": "C",
+    "fraction": 0.52,
+    "frequencyPerThousand": 12.3
+   },
+   "TTA": {
+    "aa": "L",
+    "fraction": 0.07,
+    "frequencyPerThousand": 6.7
+   },
+   "TCA": {
+    "aa": "S",
+    "fraction": 0.14,
+    "frequencyPerThousand": 11.8
+   },
+   "TAA": {
+    "aa": "*",
+    "fraction": 0.28,
+    "frequencyPerThousand": 1.0
+   },
+   "TGA": {
+    "aa": "*",
+    "fraction": 0.49,
+    "frequencyPerThousand": 1.6
+   },
+   "TTG": {
+    "aa": "L",
+    "fraction": 0.13,
+    "frequencyPerThousand": 13.4
+   },
+   "TCG": {
+    "aa": "S",
+    "fraction": 0.05,
+    "frequencyPerThousand": 4.2
+   },
+   "TAG": {
+    "aa": "*",
+    "fraction": 0.23,
+    "frequencyPerThousand": 0.8
+   },
+   "TGG": {
+    "aa": "W",
+    "fraction": 1.0,
+    "frequencyPerThousand": 12.5
+   },
+   "CTT": {
+    "aa": "L",
+    "fraction": 0.13,
+    "frequencyPerThousand": 13.4
+   },
+   "CCT": {
+    "aa": "P",
+    "fraction": 0.31,
+    "frequencyPerThousand": 18.4
+   },
+   "CAT": {
+    "aa": "H",
+    "fraction": 0.41,
+    "frequencyPerThousand": 10.6
+   },
+   "CGT": {
+    "aa": "R",
+    "fraction": 0.08,
+    "frequencyPerThousand": 4.7
+   },
+   "CTC": {
+    "aa": "L",
+    "fraction": 0.2,
+    "frequencyPerThousand": 20.2
+   },
+   "CCC": {
+    "aa": "P",
+    "fraction": 0.3,
+    "frequencyPerThousand": 18.2
+   },
+   "CAC": {
+    "aa": "H",
+    "fraction": 0.59,
+    "frequencyPerThousand": 15.3
+   },
+   "CGC": {
+    "aa": "R",
+    "fraction": 0.17,
+    "frequencyPerThousand": 9.4
+   },
+   "CTA": {
+    "aa": "L",
+    "fraction": 0.08,
+    "frequencyPerThousand": 8.1
+   },
+   "CCA": {
+    "aa": "P",
+    "fraction": 0.29,
+    "frequencyPerThousand": 17.3
+   },
+   "CAA": {
+    "aa": "Q",
+    "fraction": 0.26,
+    "frequencyPerThousand": 12.0
+   },
+   "CGA": {
+    "aa": "R",
+    "fraction": 0.12,
+    "frequencyPerThousand": 6.6
+   },
+   "CTG": {
+    "aa": "L",
+    "fraction": 0.39,
+    "frequencyPerThousand": 39.5
+   },
+   "CCG": {
+    "aa": "P",
+    "fraction": 0.1,
+    "frequencyPerThousand": 6.2
+   },
+   "CAG": {
+    "aa": "Q",
+    "fraction": 0.74,
+    "frequencyPerThousand": 34.1
+   },
+   "CGG": {
+    "aa": "R",
+    "fraction": 0.19,
+    "frequencyPerThousand": 10.2
+   },
+   "ATT": {
+    "aa": "I",
+    "fraction": 0.34,
+    "frequencyPerThousand": 15.4
+   },
+   "ACT": {
+    "aa": "T",
+    "fraction": 0.25,
+    "frequencyPerThousand": 13.7
+   },
+   "AAT": {
+    "aa": "N",
+    "fraction": 0.43,
+    "frequencyPerThousand": 15.6
+   },
+   "AGT": {
+    "aa": "S",
+    "fraction": 0.15,
+    "frequencyPerThousand": 12.7
+   },
+   "ATC": {
+    "aa": "I",
+    "fraction": 0.5,
+    "frequencyPerThousand": 22.5
+   },
+   "ACC": {
+    "aa": "T",
+    "fraction": 0.35,
+    "frequencyPerThousand": 19.0
+   },
+   "AAC": {
+    "aa": "N",
+    "fraction": 0.57,
+    "frequencyPerThousand": 20.3
+   },
+   "AGC": {
+    "aa": "S",
+    "fraction": 0.24,
+    "frequencyPerThousand": 19.7
+   },
+   "ATA": {
+    "aa": "I",
+    "fraction": 0.16,
+    "frequencyPerThousand": 7.4
+   },
+   "ACA": {
+    "aa": "T",
+    "fraction": 0.29,
+    "frequencyPerThousand": 16.0
+   },
+   "AAA": {
+    "aa": "K",
+    "fraction": 0.39,
+    "frequencyPerThousand": 21.9
+   },
+   "AGA": {
+    "aa": "R",
+    "fraction": 0.22,
+    "frequencyPerThousand": 12.1
+   },
+   "ATG": {
+    "aa": "M",
+    "fraction": 1.0,
+    "frequencyPerThousand": 22.8
+   },
+   "ACG": {
+    "aa": "T",
+    "fraction": 0.1,
+    "frequencyPerThousand": 5.6
+   },
+   "AAG": {
+    "aa": "K",
+    "fraction": 0.61,
+    "frequencyPerThousand": 33.6
+   },
+   "AGG": {
+    "aa": "R",
+    "fraction": 0.22,
+    "frequencyPerThousand": 12.2
+   },
+   "GTT": {
+    "aa": "V",
+    "fraction": 0.17,
+    "frequencyPerThousand": 10.7
+   },
+   "GCT": {
+    "aa": "A",
+    "fraction": 0.29,
+    "frequencyPerThousand": 20.0
+   },
+   "GAT": {
+    "aa": "D",
+    "fraction": 0.45,
+    "frequencyPerThousand": 21.0
+   },
+   "GGT": {
+    "aa": "G",
+    "fraction": 0.18,
+    "frequencyPerThousand": 11.4
+   },
+   "GTC": {
+    "aa": "V",
+    "fraction": 0.25,
+    "frequencyPerThousand": 15.4
+   },
+   "GCC": {
+    "aa": "A",
+    "fraction": 0.38,
+    "frequencyPerThousand": 26.0
+   },
+   "GAC": {
+    "aa": "D",
+    "fraction": 0.55,
+    "frequencyPerThousand": 26.0
+   },
+   "GGC": {
+    "aa": "G",
+    "fraction": 0.33,
+    "frequencyPerThousand": 21.2
+   },
+   "GTA": {
+    "aa": "V",
+    "fraction": 0.12,
+    "frequencyPerThousand": 7.4
+   },
+   "GCA": {
+    "aa": "A",
+    "fraction": 0.23,
+    "frequencyPerThousand": 15.8
+   },
+   "GAA": {
+    "aa": "E",
+    "fraction": 0.41,
+    "frequencyPerThousand": 27.0
+   },
+   "GGA": {
+    "aa": "G",
+    "fraction": 0.26,
+    "frequencyPerThousand": 16.8
+   },
+   "GTG": {
+    "aa": "V",
+    "fraction": 0.46,
+    "frequencyPerThousand": 28.4
+   },
+   "GCG": {
+    "aa": "A",
+    "fraction": 0.09,
+    "frequencyPerThousand": 6.4
+   },
+   "GAG": {
+    "aa": "E",
+    "fraction": 0.59,
+    "frequencyPerThousand": 39.4
+   },
+   "GGG": {
+    "aa": "G",
+    "fraction": 0.23,
+    "frequencyPerThousand": 15.2
+   }
+  },
+  "cho": {
+   "TTT": {
+    "aa": "F",
+    "fraction": 0.47,
+    "frequencyPerThousand": 19.6
+   },
+   "TCT": {
+    "aa": "S",
+    "fraction": 0.22,
+    "frequencyPerThousand": 16.0
+   },
+   "TAT": {
+    "aa": "Y",
+    "fraction": 0.44,
+    "frequencyPerThousand": 13.1
+   },
+   "TGT": {
+    "aa": "C",
+    "fraction": 0.47,
+    "frequencyPerThousand": 9.1
+   },
+   "TTC": {
+    "aa": "F",
+    "fraction": 0.53,
+    "frequencyPerThousand": 22.0
+   },
+   "TCC": {
+    "aa": "S",
+    "fraction": 0.22,
+    "frequencyPerThousand": 16.5
+   },
+   "TAC": {
+    "aa": "Y",
+    "fraction": 0.56,
+    "frequencyPerThousand": 16.4
+   },
+   "TGC": {
+    "aa": "C",
+    "fraction": 0.53,
+    "frequencyPerThousand": 10.3
+   },
+   "TTA": {
+    "aa": "L",
+    "fraction": 0.06,
+    "frequencyPerThousand": 6.4
+   },
+   "TCA": {
+    "aa": "S",
+    "fraction": 0.14,
+    "frequencyPerThousand": 10.3
+   },
+   "TAA": {
+    "aa": "*",
+    "fraction": 0.26,
+    "frequencyPerThousand": 0.6
+   },
+   "TGA": {
+    "aa": "*",
+    "fraction": 0.5,
+    "frequencyPerThousand": 1.2
+   },
+   "TTG": {
+    "aa": "L",
+    "fraction": 0.14,
+    "frequencyPerThousand": 14.1
+   },
+   "TCG": {
+    "aa": "S",
+    "fraction": 0.05,
+    "frequencyPerThousand": 3.4
+   },
+   "TAG": {
+    "aa": "*",
+    "fraction": 0.24,
+    "frequencyPerThousand": 0.5
+   },
+   "TGG": {
+    "aa": "W",
+    "fraction": 1.0,
+    "frequencyPerThousand": 13.1
+   },
+   "CTT": {
+    "aa": "L",
+    "fraction": 0.13,
+    "frequencyPerThousand": 13.2
+   },
+   "CCT": {
+    "aa": "P",
+    "fraction": 0.31,
+    "frequencyPerThousand": 16.7
+   },
+   "CAT": {
+    "aa": "H",
+    "fraction": 0.44,
+    "frequencyPerThousand": 10.2
+   },
+   "CGT": {
+    "aa": "R",
+    "fraction": 0.11,
+    "frequencyPerThousand": 5.6
+   },
+   "CTC": {
+    "aa": "L",
+    "fraction": 0.19,
+    "frequencyPerThousand": 18.4
+   },
+   "CCC": {
+    "aa": "P",
+    "fraction": 0.32,
+    "frequencyPerThousand": 17.0
+   },
+   "CAC": {
+    "aa": "H",
+    "fraction": 0.56,
+    "frequencyPerThousand": 12.9
+   },
+   "CGC": {
+    "aa": "R",
+    "fraction": 0.18,
+    "frequencyPerThousand": 9.3
+   },
+   "CTA": {
+    "aa": "L",
+    "fraction": 0.08,
+    "frequencyPerThousand": 7.6
+   },
+   "CCA": {
+    "aa": "P",
+    "fraction": 0.29,
+    "frequencyPerThousand": 15.6
+   },
+   "CAA": {
+    "aa": "Q",
+    "fraction": 0.24,
+    "frequencyPerThousand": 10.3
+   },
+   "CGA": {
+    "aa": "R",
+    "fraction": 0.14,
+    "frequencyPerThousand": 7.2
+   },
+   "CTG": {
+    "aa": "L",
+    "fraction": 0.39,
+    "frequencyPerThousand": 38.8
+   },
+   "CCG": {
+    "aa": "P",
+    "fraction": 0.08,
+    "frequencyPerThousand": 4.3
+   },
+   "CAG": {
+    "aa": "Q",
+    "fraction": 0.76,
+    "frequencyPerThousand": 33.4
+   },
+   "CGG": {
+    "aa": "R",
+    "fraction": 0.19,
+    "frequencyPerThousand": 10.1
+   },
+   "ATT": {
+    "aa": "I",
+    "fraction": 0.35,
+    "frequencyPerThousand": 17.4
+   },
+   "ACT": {
+    "aa": "T",
+    "fraction": 0.26,
+    "frequencyPerThousand": 14.1
+   },
+   "AAT": {
+    "aa": "N",
+    "fraction": 0.45,
+    "frequencyPerThousand": 17.4
+   },
+   "AGT": {
+    "aa": "S",
+    "fraction": 0.15,
+    "frequencyPerThousand": 11.4
+   },
+   "ATC": {
+    "aa": "I",
+    "fraction": 0.51,
+    "frequencyPerThousand": 24.8
+   },
+   "ACC": {
+    "aa": "T",
+    "fraction": 0.37,
+    "frequencyPerThousand": 20.3
+   },
+   "AAC": {
+    "aa": "N",
+    "fraction": 0.55,
+    "frequencyPerThousand": 21.2
+   },
+   "AGC": {
+    "aa": "S",
+    "fraction": 0.22,
+    "frequencyPerThousand": 16.4
+   },
+   "ATA": {
+    "aa": "I",
+    "fraction": 0.14,
+    "frequencyPerThousand": 6.9
+   },
+   "ACA": {
+    "aa": "T",
+    "fraction": 0.29,
+    "frequencyPerThousand": 15.7
+   },
+   "AAA": {
+    "aa": "K",
+    "fraction": 0.39,
+    "frequencyPerThousand": 24.6
+   },
+   "AGA": {
+    "aa": "R",
+    "fraction": 0.19,
+    "frequencyPerThousand": 10.1
+   },
+   "ATG": {
+    "aa": "M",
+    "fraction": 1.0,
+    "frequencyPerThousand": 23.0
+   },
+   "ACG": {
+    "aa": "T",
+    "fraction": 0.08,
+    "frequencyPerThousand": 4.5
+   },
+   "AAG": {
+    "aa": "K",
+    "fraction": 0.61,
+    "frequencyPerThousand": 38.4
+   },
+   "AGG": {
+    "aa": "R",
+    "fraction": 0.19,
+    "frequencyPerThousand": 10.2
+   },
+   "GTT": {
+    "aa": "V",
+    "fraction": 0.18,
+    "frequencyPerThousand": 11.6
+   },
+   "GCT": {
+    "aa": "A",
+    "fraction": 0.32,
+    "frequencyPerThousand": 22.4
+   },
+   "GAT": {
+    "aa": "D",
+    "fraction": 0.47,
+    "frequencyPerThousand": 24.6
+   },
+   "GGT": {
+    "aa": "G",
+    "fraction": 0.2,
+    "frequencyPerThousand": 12.8
+   },
+   "GTC": {
+    "aa": "V",
+    "fraction": 0.24,
+    "frequencyPerThousand": 15.7
+   },
+   "GCC": {
+    "aa": "A",
+    "fraction": 0.37,
+    "frequencyPerThousand": 25.9
+   },
+   "GAC": {
+    "aa": "D",
+    "fraction": 0.53,
+    "frequencyPerThousand": 28.1
+   },
+   "GGC": {
+    "aa": "G",
+    "fraction": 0.34,
+    "frequencyPerThousand": 21.3
+   },
+   "GTA": {
+    "aa": "V",
+    "fraction": 0.12,
+    "frequencyPerThousand": 7.8
+   },
+   "GCA": {
+    "aa": "A",
+    "fraction": 0.23,
+    "frequencyPerThousand": 16.3
+   },
+   "GAA": {
+    "aa": "E",
+    "fraction": 0.41,
+    "frequencyPerThousand": 28.4
+   },
+   "GGA": {
+    "aa": "G",
+    "fraction": 0.25,
+    "frequencyPerThousand": 15.8
+   },
+   "GTG": {
+    "aa": "V",
+    "fraction": 0.46,
+    "frequencyPerThousand": 30.1
+   },
+   "GCG": {
+    "aa": "A",
+    "fraction": 0.07,
+    "frequencyPerThousand": 5.0
+   },
+   "GAG": {
+    "aa": "E",
+    "fraction": 0.59,
+    "frequencyPerThousand": 41.1
+   },
+   "GGG": {
+    "aa": "G",
+    "fraction": 0.21,
+    "frequencyPerThousand": 13.4
+   }
+  },
+  "pichia": {
+   "TTT": {
+    "aa": "F",
+    "fraction": 0.54,
+    "frequencyPerThousand": 24.1
+   },
+   "TCT": {
+    "aa": "S",
+    "fraction": 0.29,
+    "frequencyPerThousand": 24.4
+   },
+   "TAT": {
+    "aa": "Y",
+    "fraction": 0.47,
+    "frequencyPerThousand": 16.0
+   },
+   "TGT": {
+    "aa": "C",
+    "fraction": 0.64,
+    "frequencyPerThousand": 7.7
+   },
+   "TTC": {
+    "aa": "F",
+    "fraction": 0.46,
+    "frequencyPerThousand": 20.6
+   },
+   "TCC": {
+    "aa": "S",
+    "fraction": 0.2,
+    "frequencyPerThousand": 16.5
+   },
+   "TAC": {
+    "aa": "Y",
+    "fraction": 0.53,
+    "frequencyPerThousand": 18.1
+   },
+   "TGC": {
+    "aa": "C",
+    "fraction": 0.36,
+    "frequencyPerThousand": 4.4
+   },
+   "TTA": {
+    "aa": "L",
+    "fraction": 0.16,
+    "frequencyPerThousand": 15.6
+   },
+   "TCA": {
+    "aa": "S",
+    "fraction": 0.18,
+    "frequencyPerThousand": 15.2
+   },
+   "TAA": {
+    "aa": "*",
+    "fraction": 0.51,
+    "frequencyPerThousand": 0.8
+   },
+   "TGA": {
+    "aa": "*",
+    "fraction": 0.2,
+    "frequencyPerThousand": 0.3
+   },
+   "TTG": {
+    "aa": "L",
+    "fraction": 0.33,
+    "frequencyPerThousand": 31.5
+   },
+   "TCG": {
+    "aa": "S",
+    "fraction": 0.09,
+    "frequencyPerThousand": 7.4
+   },
+   "TAG": {
+    "aa": "*",
+    "fraction": 0.29,
+    "frequencyPerThousand": 0.5
+   },
+   "TGG": {
+    "aa": "W",
+    "fraction": 1.0,
+    "frequencyPerThousand": 10.3
+   },
+   "CTT": {
+    "aa": "L",
+    "fraction": 0.16,
+    "frequencyPerThousand": 15.9
+   },
+   "CCT": {
+    "aa": "P",
+    "fraction": 0.35,
+    "frequencyPerThousand": 15.8
+   },
+   "CAT": {
+    "aa": "H",
+    "fraction": 0.57,
+    "frequencyPerThousand": 11.8
+   },
+   "CGT": {
+    "aa": "R",
+    "fraction": 0.17,
+    "frequencyPerThousand": 6.9
+   },
+   "CTC": {
+    "aa": "L",
+    "fraction": 0.08,
+    "frequencyPerThousand": 7.6
+   },
+   "CCC": {
+    "aa": "P",
+    "fraction": 0.15,
+    "frequencyPerThousand": 6.8
+   },
+   "CAC": {
+    "aa": "H",
+    "fraction": 0.43,
+    "frequencyPerThousand": 9.1
+   },
+   "CGC": {
+    "aa": "R",
+    "fraction": 0.05,
+    "frequencyPerThousand": 2.2
+   },
+   "CTA": {
+    "aa": "L",
+    "fraction": 0.11,
+    "frequencyPerThousand": 10.7
+   },
+   "CCA": {
+    "aa": "P",
+    "fraction": 0.42,
+    "frequencyPerThousand": 18.9
+   },
+   "CAA": {
+    "aa": "Q",
+    "fraction": 0.61,
+    "frequencyPerThousand": 25.4
+   },
+   "CGA": {
+    "aa": "R",
+    "fraction": 0.1,
+    "frequencyPerThousand": 4.2
+   },
+   "CTG": {
+    "aa": "L",
+    "fraction": 0.16,
+    "frequencyPerThousand": 14.9
+   },
+   "CCG": {
+    "aa": "P",
+    "fraction": 0.09,
+    "frequencyPerThousand": 3.9
+   },
+   "CAG": {
+    "aa": "Q",
+    "fraction": 0.39,
+    "frequencyPerThousand": 16.3
+   },
+   "CGG": {
+    "aa": "R",
+    "fraction": 0.05,
+    "frequencyPerThousand": 1.9
+   },
+   "ATT": {
+    "aa": "I",
+    "fraction": 0.5,
+    "frequencyPerThousand": 31.1
+   },
+   "ACT": {
+    "aa": "T",
+    "fraction": 0.4,
+    "frequencyPerThousand": 22.4
+   },
+   "AAT": {
+    "aa": "N",
+    "fraction": 0.48,
+    "frequencyPerThousand": 25.1
+   },
+   "AGT": {
+    "aa": "S",
+    "fraction": 0.15,
+    "frequencyPerThousand": 12.5
+   },
+   "ATC": {
+    "aa": "I",
+    "fraction": 0.31,
+    "frequencyPerThousand": 19.4
+   },
+   "ACC": {
+    "aa": "T",
+    "fraction": 0.26,
+    "frequencyPerThousand": 14.5
+   },
+   "AAC": {
+    "aa": "N",
+    "fraction": 0.52,
+    "frequencyPerThousand": 26.7
+   },
+   "AGC": {
+    "aa": "S",
+    "fraction": 0.09,
+    "frequencyPerThousand": 7.6
+   },
+   "ATA": {
+    "aa": "I",
+    "fraction": 0.18,
+    "frequencyPerThousand": 11.1
+   },
+   "ACA": {
+    "aa": "T",
+    "fraction": 0.24,
+    "frequencyPerThousand": 13.8
+   },
+   "AAA": {
+    "aa": "K",
+    "fraction": 0.47,
+    "frequencyPerThousand": 29.9
+   },
+   "AGA": {
+    "aa": "R",
+    "fraction": 0.48,
+    "frequencyPerThousand": 20.1
+   },
+   "ATG": {
+    "aa": "M",
+    "fraction": 1.0,
+    "frequencyPerThousand": 18.7
+   },
+   "ACG": {
+    "aa": "T",
+    "fraction": 0.11,
+    "frequencyPerThousand": 6.0
+   },
+   "AAG": {
+    "aa": "K",
+    "fraction": 0.53,
+    "frequencyPerThousand": 33.8
+   },
+   "AGG": {
+    "aa": "R",
+    "fraction": 0.16,
+    "frequencyPerThousand": 6.6
+   },
+   "GTT": {
+    "aa": "V",
+    "fraction": 0.42,
+    "frequencyPerThousand": 26.9
+   },
+   "GCT": {
+    "aa": "A",
+    "fraction": 0.45,
+    "frequencyPerThousand": 28.9
+   },
+   "GAT": {
+    "aa": "D",
+    "fraction": 0.58,
+    "frequencyPerThousand": 35.7
+   },
+   "GGT": {
+    "aa": "G",
+    "fraction": 0.44,
+    "frequencyPerThousand": 25.5
+   },
+   "GTC": {
+    "aa": "V",
+    "fraction": 0.23,
+    "frequencyPerThousand": 14.9
+   },
+   "GCC": {
+    "aa": "A",
+    "fraction": 0.26,
+    "frequencyPerThousand": 16.6
+   },
+   "GAC": {
+    "aa": "D",
+    "fraction": 0.42,
+    "frequencyPerThousand": 25.9
+   },
+   "GGC": {
+    "aa": "G",
+    "fraction": 0.14,
+    "frequencyPerThousand": 8.1
+   },
+   "GTA": {
+    "aa": "V",
+    "fraction": 0.15,
+    "frequencyPerThousand": 9.9
+   },
+   "GCA": {
+    "aa": "A",
+    "fraction": 0.23,
+    "frequencyPerThousand": 15.1
+   },
+   "GAA": {
+    "aa": "E",
+    "fraction": 0.56,
+    "frequencyPerThousand": 37.4
+   },
+   "GGA": {
+    "aa": "G",
+    "fraction": 0.33,
+    "frequencyPerThousand": 19.1
+   },
+   "GTG": {
+    "aa": "V",
+    "fraction": 0.19,
+    "frequencyPerThousand": 12.3
+   },
+   "GCG": {
+    "aa": "A",
+    "fraction": 0.06,
+    "frequencyPerThousand": 3.9
+   },
+   "GAG": {
+    "aa": "E",
+    "fraction": 0.44,
+    "frequencyPerThousand": 29.0
+   },
+   "GGG": {
+    "aa": "G",
+    "fraction": 0.1,
+    "frequencyPerThousand": 5.8
+   }
+  },
+  "bsubtilis": {
+   "TTT": {
+    "aa": "F",
+    "fraction": 0.68,
+    "frequencyPerThousand": 30.0
+   },
+   "TCT": {
+    "aa": "S",
+    "fraction": 0.2,
+    "frequencyPerThousand": 12.7
+   },
+   "TAT": {
+    "aa": "Y",
+    "fraction": 0.65,
+    "frequencyPerThousand": 23.3
+   },
+   "TGT": {
+    "aa": "C",
+    "fraction": 0.46,
+    "frequencyPerThousand": 3.6
+   },
+   "TTC": {
+    "aa": "F",
+    "fraction": 0.32,
+    "frequencyPerThousand": 14.3
+   },
+   "TCC": {
+    "aa": "S",
+    "fraction": 0.13,
+    "frequencyPerThousand": 8.3
+   },
+   "TAC": {
+    "aa": "Y",
+    "fraction": 0.35,
+    "frequencyPerThousand": 12.6
+   },
+   "TGC": {
+    "aa": "C",
+    "fraction": 0.54,
+    "frequencyPerThousand": 4.3
+   },
+   "TTA": {
+    "aa": "L",
+    "fraction": 0.21,
+    "frequencyPerThousand": 19.8
+   },
+   "TCA": {
+    "aa": "S",
+    "fraction": 0.23,
+    "frequencyPerThousand": 14.6
+   },
+   "TAA": {
+    "aa": "*",
+    "fraction": 0.61,
+    "frequencyPerThousand": 1.9
+   },
+   "TGA": {
+    "aa": "*",
+    "fraction": 0.24,
+    "frequencyPerThousand": 0.8
+   },
+   "TTG": {
+    "aa": "L",
+    "fraction": 0.16,
+    "frequencyPerThousand": 15.8
+   },
+   "TCG": {
+    "aa": "S",
+    "fraction": 0.1,
+    "frequencyPerThousand": 6.5
+   },
+   "TAG": {
+    "aa": "*",
+    "fraction": 0.15,
+    "frequencyPerThousand": 0.5
+   },
+   "TGG": {
+    "aa": "W",
+    "fraction": 1.0,
+    "frequencyPerThousand": 10.7
+   },
+   "CTT": {
+    "aa": "L",
+    "fraction": 0.23,
+    "frequencyPerThousand": 21.8
+   },
+   "CCT": {
+    "aa": "P",
+    "fraction": 0.28,
+    "frequencyPerThousand": 10.6
+   },
+   "CAT": {
+    "aa": "H",
+    "fraction": 0.68,
+    "frequencyPerThousand": 15.7
+   },
+   "CGT": {
+    "aa": "R",
+    "fraction": 0.18,
+    "frequencyPerThousand": 7.2
+   },
+   "CTC": {
+    "aa": "L",
+    "fraction": 0.11,
+    "frequencyPerThousand": 10.7
+   },
+   "CCC": {
+    "aa": "P",
+    "fraction": 0.09,
+    "frequencyPerThousand": 3.5
+   },
+   "CAC": {
+    "aa": "H",
+    "fraction": 0.32,
+    "frequencyPerThousand": 7.5
+   },
+   "CGC": {
+    "aa": "R",
+    "fraction": 0.2,
+    "frequencyPerThousand": 8.2
+   },
+   "CTA": {
+    "aa": "L",
+    "fraction": 0.05,
+    "frequencyPerThousand": 4.9
+   },
+   "CCA": {
+    "aa": "P",
+    "fraction": 0.19,
+    "frequencyPerThousand": 7.1
+   },
+   "CAA": {
+    "aa": "Q",
+    "fraction": 0.52,
+    "frequencyPerThousand": 20.4
+   },
+   "CGA": {
+    "aa": "R",
+    "fraction": 0.1,
+    "frequencyPerThousand": 4.3
+   },
+   "CTG": {
+    "aa": "L",
+    "fraction": 0.24,
+    "frequencyPerThousand": 23.0
+   },
+   "CCG": {
+    "aa": "P",
+    "fraction": 0.44,
+    "frequencyPerThousand": 16.3
+   },
+   "CAG": {
+    "aa": "Q",
+    "fraction": 0.48,
+    "frequencyPerThousand": 18.5
+   },
+   "CGG": {
+    "aa": "R",
+    "fraction": 0.17,
+    "frequencyPerThousand": 6.9
+   },
+   "ATT": {
+    "aa": "I",
+    "fraction": 0.49,
+    "frequencyPerThousand": 36.2
+   },
+   "ACT": {
+    "aa": "T",
+    "fraction": 0.16,
+    "frequencyPerThousand": 8.7
+   },
+   "AAT": {
+    "aa": "N",
+    "fraction": 0.56,
+    "frequencyPerThousand": 22.9
+   },
+   "AGT": {
+    "aa": "S",
+    "fraction": 0.11,
+    "frequencyPerThousand": 6.8
+   },
+   "ATC": {
+    "aa": "I",
+    "fraction": 0.37,
+    "frequencyPerThousand": 27.2
+   },
+   "ACC": {
+    "aa": "T",
+    "fraction": 0.17,
+    "frequencyPerThousand": 9.0
+   },
+   "AAC": {
+    "aa": "N",
+    "fraction": 0.44,
+    "frequencyPerThousand": 17.8
+   },
+   "AGC": {
+    "aa": "S",
+    "fraction": 0.23,
+    "frequencyPerThousand": 14.4
+   },
+   "ATA": {
+    "aa": "I",
+    "fraction": 0.13,
+    "frequencyPerThousand": 9.8
+   },
+   "ACA": {
+    "aa": "T",
+    "fraction": 0.4,
+    "frequencyPerThousand": 21.6
+   },
+   "AAA": {
+    "aa": "K",
+    "fraction": 0.7,
+    "frequencyPerThousand": 48.4
+   },
+   "AGA": {
+    "aa": "R",
+    "fraction": 0.25,
+    "frequencyPerThousand": 10.5
+   },
+   "ATG": {
+    "aa": "M",
+    "fraction": 1.0,
+    "frequencyPerThousand": 26.3
+   },
+   "ACG": {
+    "aa": "T",
+    "fraction": 0.27,
+    "frequencyPerThousand": 14.9
+   },
+   "AAG": {
+    "aa": "K",
+    "fraction": 0.3,
+    "frequencyPerThousand": 20.8
+   },
+   "AGG": {
+    "aa": "R",
+    "fraction": 0.1,
+    "frequencyPerThousand": 4.1
+   },
+   "GTT": {
+    "aa": "V",
+    "fraction": 0.28,
+    "frequencyPerThousand": 18.6
+   },
+   "GCT": {
+    "aa": "A",
+    "fraction": 0.24,
+    "frequencyPerThousand": 18.6
+   },
+   "GAT": {
+    "aa": "D",
+    "fraction": 0.64,
+    "frequencyPerThousand": 33.2
+   },
+   "GGT": {
+    "aa": "G",
+    "fraction": 0.19,
+    "frequencyPerThousand": 13.0
+   },
+   "GTC": {
+    "aa": "V",
+    "fraction": 0.26,
+    "frequencyPerThousand": 17.3
+   },
+   "GCC": {
+    "aa": "A",
+    "fraction": 0.22,
+    "frequencyPerThousand": 16.5
+   },
+   "GAC": {
+    "aa": "D",
+    "fraction": 0.36,
+    "frequencyPerThousand": 19.0
+   },
+   "GGC": {
+    "aa": "G",
+    "fraction": 0.34,
+    "frequencyPerThousand": 23.3
+   },
+   "GTA": {
+    "aa": "V",
+    "fraction": 0.2,
+    "frequencyPerThousand": 13.0
+   },
+   "GCA": {
+    "aa": "A",
+    "fraction": 0.28,
+    "frequencyPerThousand": 21.1
+   },
+   "GAA": {
+    "aa": "E",
+    "fraction": 0.68,
+    "frequencyPerThousand": 48.1
+   },
+   "GGA": {
+    "aa": "G",
+    "fraction": 0.31,
+    "frequencyPerThousand": 21.8
+   },
+   "GTG": {
+    "aa": "V",
+    "fraction": 0.26,
+    "frequencyPerThousand": 17.3
+   },
+   "GCG": {
+    "aa": "A",
+    "fraction": 0.26,
+    "frequencyPerThousand": 19.8
+   },
+   "GAG": {
+    "aa": "E",
+    "fraction": 0.32,
+    "frequencyPerThousand": 22.6
+   },
+   "GGG": {
+    "aa": "G",
+    "fraction": 0.16,
+    "frequencyPerThousand": 11.2
+   }
+  },
+  "athaliana": {
+   "TTT": {
+    "aa": "F",
+    "fraction": 0.51,
+    "frequencyPerThousand": 21.8
+   },
+   "TCT": {
+    "aa": "S",
+    "fraction": 0.28,
+    "frequencyPerThousand": 25.2
+   },
+   "TAT": {
+    "aa": "Y",
+    "fraction": 0.52,
+    "frequencyPerThousand": 14.6
+   },
+   "TGT": {
+    "aa": "C",
+    "fraction": 0.6,
+    "frequencyPerThousand": 10.5
+   },
+   "TTC": {
+    "aa": "F",
+    "fraction": 0.49,
+    "frequencyPerThousand": 20.7
+   },
+   "TCC": {
+    "aa": "S",
+    "fraction": 0.13,
+    "frequencyPerThousand": 11.2
+   },
+   "TAC": {
+    "aa": "Y",
+    "fraction": 0.48,
+    "frequencyPerThousand": 13.7
+   },
+   "TGC": {
+    "aa": "C",
+    "fraction": 0.4,
+    "frequencyPerThousand": 7.2
+   },
+   "TTA": {
+    "aa": "L",
+    "fraction": 0.14,
+    "frequencyPerThousand": 12.7
+   },
+   "TCA": {
+    "aa": "S",
+    "fraction": 0.2,
+    "frequencyPerThousand": 18.3
+   },
+   "TAA": {
+    "aa": "*",
+    "fraction": 0.36,
+    "frequencyPerThousand": 0.9
+   },
+   "TGA": {
+    "aa": "*",
+    "fraction": 0.44,
+    "frequencyPerThousand": 1.2
+   },
+   "TTG": {
+    "aa": "L",
+    "fraction": 0.22,
+    "frequencyPerThousand": 20.9
+   },
+   "TCG": {
+    "aa": "S",
+    "fraction": 0.1,
+    "frequencyPerThousand": 9.3
+   },
+   "TAG": {
+    "aa": "*",
+    "fraction": 0.2,
+    "frequencyPerThousand": 0.5
+   },
+   "TGG": {
+    "aa": "W",
+    "fraction": 1.0,
+    "frequencyPerThousand": 12.5
+   },
+   "CTT": {
+    "aa": "L",
+    "fraction": 0.26,
+    "frequencyPerThousand": 24.1
+   },
+   "CCT": {
+    "aa": "P",
+    "fraction": 0.38,
+    "frequencyPerThousand": 18.7
+   },
+   "CAT": {
+    "aa": "H",
+    "fraction": 0.61,
+    "frequencyPerThousand": 13.8
+   },
+   "CGT": {
+    "aa": "R",
+    "fraction": 0.17,
+    "frequencyPerThousand": 9.0
+   },
+   "CTC": {
+    "aa": "L",
+    "fraction": 0.17,
+    "frequencyPerThousand": 16.1
+   },
+   "CCC": {
+    "aa": "P",
+    "fraction": 0.11,
+    "frequencyPerThousand": 5.3
+   },
+   "CAC": {
+    "aa": "H",
+    "fraction": 0.39,
+    "frequencyPerThousand": 8.7
+   },
+   "CGC": {
+    "aa": "R",
+    "fraction": 0.07,
+    "frequencyPerThousand": 3.8
+   },
+   "CTA": {
+    "aa": "L",
+    "fraction": 0.11,
+    "frequencyPerThousand": 9.9
+   },
+   "CCA": {
+    "aa": "P",
+    "fraction": 0.33,
+    "frequencyPerThousand": 16.1
+   },
+   "CAA": {
+    "aa": "Q",
+    "fraction": 0.56,
+    "frequencyPerThousand": 19.4
+   },
+   "CGA": {
+    "aa": "R",
+    "fraction": 0.12,
+    "frequencyPerThousand": 6.3
+   },
+   "CTG": {
+    "aa": "L",
+    "fraction": 0.11,
+    "frequencyPerThousand": 9.8
+   },
+   "CCG": {
+    "aa": "P",
+    "fraction": 0.18,
+    "frequencyPerThousand": 8.6
+   },
+   "CAG": {
+    "aa": "Q",
+    "fraction": 0.44,
+    "frequencyPerThousand": 15.2
+   },
+   "CGG": {
+    "aa": "R",
+    "fraction": 0.09,
+    "frequencyPerThousand": 4.9
+   },
+   "ATT": {
+    "aa": "I",
+    "fraction": 0.41,
+    "frequencyPerThousand": 21.5
+   },
+   "ACT": {
+    "aa": "T",
+    "fraction": 0.34,
+    "frequencyPerThousand": 17.5
+   },
+   "AAT": {
+    "aa": "N",
+    "fraction": 0.52,
+    "frequencyPerThousand": 22.3
+   },
+   "AGT": {
+    "aa": "S",
+    "fraction": 0.16,
+    "frequencyPerThousand": 14.0
+   },
+   "ATC": {
+    "aa": "I",
+    "fraction": 0.35,
+    "frequencyPerThousand": 18.5
+   },
+   "ACC": {
+    "aa": "T",
+    "fraction": 0.2,
+    "frequencyPerThousand": 10.3
+   },
+   "AAC": {
+    "aa": "N",
+    "fraction": 0.48,
+    "frequencyPerThousand": 20.9
+   },
+   "AGC": {
+    "aa": "S",
+    "fraction": 0.13,
+    "frequencyPerThousand": 11.3
+   },
+   "ATA": {
+    "aa": "I",
+    "fraction": 0.24,
+    "frequencyPerThousand": 12.6
+   },
+   "ACA": {
+    "aa": "T",
+    "fraction": 0.31,
+    "frequencyPerThousand": 15.7
+   },
+   "AAA": {
+    "aa": "K",
+    "fraction": 0.49,
+    "frequencyPerThousand": 30.8
+   },
+   "AGA": {
+    "aa": "R",
+    "fraction": 0.35,
+    "frequencyPerThousand": 19.0
+   },
+   "ATG": {
+    "aa": "M",
+    "fraction": 1.0,
+    "frequencyPerThousand": 24.5
+   },
+   "ACG": {
+    "aa": "T",
+    "fraction": 0.15,
+    "frequencyPerThousand": 7.7
+   },
+   "AAG": {
+    "aa": "K",
+    "fraction": 0.51,
+    "frequencyPerThousand": 32.7
+   },
+   "AGG": {
+    "aa": "R",
+    "fraction": 0.2,
+    "frequencyPerThousand": 11.0
+   },
+   "GTT": {
+    "aa": "V",
+    "fraction": 0.4,
+    "frequencyPerThousand": 27.2
+   },
+   "GCT": {
+    "aa": "A",
+    "fraction": 0.43,
+    "frequencyPerThousand": 28.3
+   },
+   "GAT": {
+    "aa": "D",
+    "fraction": 0.68,
+    "frequencyPerThousand": 36.6
+   },
+   "GGT": {
+    "aa": "G",
+    "fraction": 0.34,
+    "frequencyPerThousand": 22.2
+   },
+   "GTC": {
+    "aa": "V",
+    "fraction": 0.19,
+    "frequencyPerThousand": 12.8
+   },
+   "GCC": {
+    "aa": "A",
+    "fraction": 0.16,
+    "frequencyPerThousand": 10.3
+   },
+   "GAC": {
+    "aa": "D",
+    "fraction": 0.32,
+    "frequencyPerThousand": 17.2
+   },
+   "GGC": {
+    "aa": "G",
+    "fraction": 0.14,
+    "frequencyPerThousand": 9.2
+   },
+   "GTA": {
+    "aa": "V",
+    "fraction": 0.15,
+    "frequencyPerThousand": 9.9
+   },
+   "GCA": {
+    "aa": "A",
+    "fraction": 0.27,
+    "frequencyPerThousand": 17.5
+   },
+   "GAA": {
+    "aa": "E",
+    "fraction": 0.52,
+    "frequencyPerThousand": 34.3
+   },
+   "GGA": {
+    "aa": "G",
+    "fraction": 0.37,
+    "frequencyPerThousand": 24.2
+   },
+   "GTG": {
+    "aa": "V",
+    "fraction": 0.26,
+    "frequencyPerThousand": 17.4
+   },
+   "GCG": {
+    "aa": "A",
+    "fraction": 0.14,
+    "frequencyPerThousand": 9.0
+   },
+   "GAG": {
+    "aa": "E",
+    "fraction": 0.48,
+    "frequencyPerThousand": 32.2
+   },
+   "GGG": {
+    "aa": "G",
+    "fraction": 0.16,
+    "frequencyPerThousand": 10.2
+   }
+  },
+  "celegans": {
+   "TTT": {
+    "aa": "F",
+    "fraction": 0.49,
+    "frequencyPerThousand": 23.3
+   },
+   "TCT": {
+    "aa": "S",
+    "fraction": 0.21,
+    "frequencyPerThousand": 16.7
+   },
+   "TAT": {
+    "aa": "Y",
+    "fraction": 0.56,
+    "frequencyPerThousand": 17.5
+   },
+   "TGT": {
+    "aa": "C",
+    "fraction": 0.55,
+    "frequencyPerThousand": 11.2
+   },
+   "TTC": {
+    "aa": "F",
+    "fraction": 0.51,
+    "frequencyPerThousand": 23.9
+   },
+   "TCC": {
+    "aa": "S",
+    "fraction": 0.13,
+    "frequencyPerThousand": 10.6
+   },
+   "TAC": {
+    "aa": "Y",
+    "fraction": 0.44,
+    "frequencyPerThousand": 13.7
+   },
+   "TGC": {
+    "aa": "C",
+    "fraction": 0.45,
+    "frequencyPerThousand": 9.1
+   },
+   "TTA": {
+    "aa": "L",
+    "fraction": 0.11,
+    "frequencyPerThousand": 9.8
+   },
+   "TCA": {
+    "aa": "S",
+    "fraction": 0.26,
+    "frequencyPerThousand": 20.6
+   },
+   "TAA": {
+    "aa": "*",
+    "fraction": 0.43,
+    "frequencyPerThousand": 1.6
+   },
+   "TGA": {
+    "aa": "*",
+    "fraction": 0.39,
+    "frequencyPerThousand": 1.4
+   },
+   "TTG": {
+    "aa": "L",
+    "fraction": 0.23,
+    "frequencyPerThousand": 20.0
+   },
+   "TCG": {
+    "aa": "S",
+    "fraction": 0.15,
+    "frequencyPerThousand": 12.2
+   },
+   "TAG": {
+    "aa": "*",
+    "fraction": 0.18,
+    "frequencyPerThousand": 0.6
+   },
+   "TGG": {
+    "aa": "W",
+    "fraction": 1.0,
+    "frequencyPerThousand": 11.1
+   },
+   "CTT": {
+    "aa": "L",
+    "fraction": 0.25,
+    "frequencyPerThousand": 21.2
+   },
+   "CCT": {
+    "aa": "P",
+    "fraction": 0.18,
+    "frequencyPerThousand": 8.8
+   },
+   "CAT": {
+    "aa": "H",
+    "fraction": 0.61,
+    "frequencyPerThousand": 14.1
+   },
+   "CGT": {
+    "aa": "R",
+    "fraction": 0.21,
+    "frequencyPerThousand": 11.2
+   },
+   "CTC": {
+    "aa": "L",
+    "fraction": 0.17,
+    "frequencyPerThousand": 14.8
+   },
+   "CCC": {
+    "aa": "P",
+    "fraction": 0.09,
+    "frequencyPerThousand": 4.4
+   },
+   "CAC": {
+    "aa": "H",
+    "fraction": 0.39,
+    "frequencyPerThousand": 9.2
+   },
+   "CGC": {
+    "aa": "R",
+    "fraction": 0.1,
+    "frequencyPerThousand": 5.1
+   },
+   "CTA": {
+    "aa": "L",
+    "fraction": 0.09,
+    "frequencyPerThousand": 7.9
+   },
+   "CCA": {
+    "aa": "P",
+    "fraction": 0.53,
+    "frequencyPerThousand": 26.1
+   },
+   "CAA": {
+    "aa": "Q",
+    "fraction": 0.66,
+    "frequencyPerThousand": 27.4
+   },
+   "CGA": {
+    "aa": "R",
+    "fraction": 0.23,
+    "frequencyPerThousand": 12.1
+   },
+   "CTG": {
+    "aa": "L",
+    "fraction": 0.14,
+    "frequencyPerThousand": 12.1
+   },
+   "CCG": {
+    "aa": "P",
+    "fraction": 0.2,
+    "frequencyPerThousand": 9.7
+   },
+   "CAG": {
+    "aa": "Q",
+    "fraction": 0.34,
+    "frequencyPerThousand": 14.4
+   },
+   "CGG": {
+    "aa": "R",
+    "fraction": 0.09,
+    "frequencyPerThousand": 4.7
+   },
+   "ATT": {
+    "aa": "I",
+    "fraction": 0.53,
+    "frequencyPerThousand": 32.2
+   },
+   "ACT": {
+    "aa": "T",
+    "fraction": 0.32,
+    "frequencyPerThousand": 18.9
+   },
+   "AAT": {
+    "aa": "N",
+    "fraction": 0.62,
+    "frequencyPerThousand": 30.2
+   },
+   "AGT": {
+    "aa": "S",
+    "fraction": 0.15,
+    "frequencyPerThousand": 12.1
+   },
+   "ATC": {
+    "aa": "I",
+    "fraction": 0.31,
+    "frequencyPerThousand": 18.9
+   },
+   "ACC": {
+    "aa": "T",
+    "fraction": 0.18,
+    "frequencyPerThousand": 10.4
+   },
+   "AAC": {
+    "aa": "N",
+    "fraction": 0.38,
+    "frequencyPerThousand": 18.3
+   },
+   "AGC": {
+    "aa": "S",
+    "fraction": 0.1,
+    "frequencyPerThousand": 8.4
+   },
+   "ATA": {
+    "aa": "I",
+    "fraction": 0.16,
+    "frequencyPerThousand": 9.5
+   },
+   "ACA": {
+    "aa": "T",
+    "fraction": 0.34,
+    "frequencyPerThousand": 20.0
+   },
+   "AAA": {
+    "aa": "K",
+    "fraction": 0.59,
+    "frequencyPerThousand": 37.5
+   },
+   "AGA": {
+    "aa": "R",
+    "fraction": 0.29,
+    "frequencyPerThousand": 15.4
+   },
+   "ATG": {
+    "aa": "M",
+    "fraction": 1.0,
+    "frequencyPerThousand": 26.1
+   },
+   "ACG": {
+    "aa": "T",
+    "fraction": 0.15,
+    "frequencyPerThousand": 8.9
+   },
+   "AAG": {
+    "aa": "K",
+    "fraction": 0.41,
+    "frequencyPerThousand": 25.8
+   },
+   "AGG": {
+    "aa": "R",
+    "fraction": 0.08,
+    "frequencyPerThousand": 4.0
+   },
+   "GTT": {
+    "aa": "V",
+    "fraction": 0.39,
+    "frequencyPerThousand": 24.1
+   },
+   "GCT": {
+    "aa": "A",
+    "fraction": 0.36,
+    "frequencyPerThousand": 22.4
+   },
+   "GAT": {
+    "aa": "D",
+    "fraction": 0.68,
+    "frequencyPerThousand": 35.8
+   },
+   "GGT": {
+    "aa": "G",
+    "fraction": 0.2,
+    "frequencyPerThousand": 10.9
+   },
+   "GTC": {
+    "aa": "V",
+    "fraction": 0.22,
+    "frequencyPerThousand": 13.6
+   },
+   "GCC": {
+    "aa": "A",
+    "fraction": 0.2,
+    "frequencyPerThousand": 12.6
+   },
+   "GAC": {
+    "aa": "D",
+    "fraction": 0.32,
+    "frequencyPerThousand": 17.1
+   },
+   "GGC": {
+    "aa": "G",
+    "fraction": 0.12,
+    "frequencyPerThousand": 6.7
+   },
+   "GTA": {
+    "aa": "V",
+    "fraction": 0.16,
+    "frequencyPerThousand": 9.8
+   },
+   "GCA": {
+    "aa": "A",
+    "fraction": 0.31,
+    "frequencyPerThousand": 19.8
+   },
+   "GAA": {
+    "aa": "E",
+    "fraction": 0.62,
+    "frequencyPerThousand": 40.8
+   },
+   "GGA": {
+    "aa": "G",
+    "fraction": 0.59,
+    "frequencyPerThousand": 31.7
+   },
+   "GTG": {
+    "aa": "V",
+    "fraction": 0.23,
+    "frequencyPerThousand": 14.3
+   },
+   "GCG": {
+    "aa": "A",
+    "fraction": 0.13,
+    "frequencyPerThousand": 8.2
+   },
+   "GAG": {
+    "aa": "E",
+    "fraction": 0.38,
+    "frequencyPerThousand": 24.5
+   },
+   "GGG": {
+    "aa": "G",
+    "fraction": 0.08,
+    "frequencyPerThousand": 4.4
+   }
+  },
+  "zebrafish": {
+   "TTT": {
+    "aa": "F",
+    "fraction": 0.47,
+    "frequencyPerThousand": 18.2
+   },
+   "TCT": {
+    "aa": "S",
+    "fraction": 0.2,
+    "frequencyPerThousand": 16.9
+   },
+   "TAT": {
+    "aa": "Y",
+    "fraction": 0.43,
+    "frequencyPerThousand": 12.6
+   },
+   "TGT": {
+    "aa": "C",
+    "fraction": 0.5,
+    "frequencyPerThousand": 11.3
+   },
+   "TTC": {
+    "aa": "F",
+    "fraction": 0.53,
+    "frequencyPerThousand": 20.8
+   },
+   "TCC": {
+    "aa": "S",
+    "fraction": 0.18,
+    "frequencyPerThousand": 15.2
+   },
+   "TAC": {
+    "aa": "Y",
+    "fraction": 0.57,
+    "frequencyPerThousand": 17.0
+   },
+   "TGC": {
+    "aa": "C",
+    "fraction": 0.5,
+    "frequencyPerThousand": 11.2
+   },
+   "TTA": {
+    "aa": "L",
+    "fraction": 0.07,
+    "frequencyPerThousand": 7.0
+   },
+   "TCA": {
+    "aa": "S",
+    "fraction": 0.16,
+    "frequencyPerThousand": 13.2
+   },
+   "TAA": {
+    "aa": "*",
+    "fraction": 0.36,
+    "frequencyPerThousand": 1.1
+   },
+   "TGA": {
+    "aa": "*",
+    "fraction": 0.46,
+    "frequencyPerThousand": 1.4
+   },
+   "TTG": {
+    "aa": "L",
+    "fraction": 0.13,
+    "frequencyPerThousand": 12.3
+   },
+   "TCG": {
+    "aa": "S",
+    "fraction": 0.07,
+    "frequencyPerThousand": 5.6
+   },
+   "TAG": {
+    "aa": "*",
+    "fraction": 0.18,
+    "frequencyPerThousand": 0.6
+   },
+   "TGG": {
+    "aa": "W",
+    "fraction": 1.0,
+    "frequencyPerThousand": 11.6
+   },
+   "CTT": {
+    "aa": "L",
+    "fraction": 0.14,
+    "frequencyPerThousand": 12.7
+   },
+   "CCT": {
+    "aa": "P",
+    "fraction": 0.31,
+    "frequencyPerThousand": 16.6
+   },
+   "CAT": {
+    "aa": "H",
+    "fraction": 0.42,
+    "frequencyPerThousand": 10.9
+   },
+   "CGT": {
+    "aa": "R",
+    "fraction": 0.13,
+    "frequencyPerThousand": 6.9
+   },
+   "CTC": {
+    "aa": "L",
+    "fraction": 0.18,
+    "frequencyPerThousand": 17.0
+   },
+   "CCC": {
+    "aa": "P",
+    "fraction": 0.24,
+    "frequencyPerThousand": 12.7
+   },
+   "CAC": {
+    "aa": "H",
+    "fraction": 0.58,
+    "frequencyPerThousand": 14.8
+   },
+   "CGC": {
+    "aa": "R",
+    "fraction": 0.18,
+    "frequencyPerThousand": 9.6
+   },
+   "CTA": {
+    "aa": "L",
+    "fraction": 0.07,
+    "frequencyPerThousand": 6.2
+   },
+   "CCA": {
+    "aa": "P",
+    "fraction": 0.3,
+    "frequencyPerThousand": 15.7
+   },
+   "CAA": {
+    "aa": "Q",
+    "fraction": 0.26,
+    "frequencyPerThousand": 11.8
+   },
+   "CGA": {
+    "aa": "R",
+    "fraction": 0.12,
+    "frequencyPerThousand": 6.7
+   },
+   "CTG": {
+    "aa": "L",
+    "fraction": 0.41,
+    "frequencyPerThousand": 37.6
+   },
+   "CCG": {
+    "aa": "P",
+    "fraction": 0.15,
+    "frequencyPerThousand": 8.2
+   },
+   "CAG": {
+    "aa": "Q",
+    "fraction": 0.74,
+    "frequencyPerThousand": 33.5
+   },
+   "CGG": {
+    "aa": "R",
+    "fraction": 0.12,
+    "frequencyPerThousand": 6.6
+   },
+   "ATT": {
+    "aa": "I",
+    "fraction": 0.34,
+    "frequencyPerThousand": 16.5
+   },
+   "ACT": {
+    "aa": "T",
+    "fraction": 0.26,
+    "frequencyPerThousand": 14.5
+   },
+   "AAT": {
+    "aa": "N",
+    "fraction": 0.4,
+    "frequencyPerThousand": 16.3
+   },
+   "AGT": {
+    "aa": "S",
+    "fraction": 0.16,
+    "frequencyPerThousand": 13.2
+   },
+   "ATC": {
+    "aa": "I",
+    "fraction": 0.5,
+    "frequencyPerThousand": 23.7
+   },
+   "ACC": {
+    "aa": "T",
+    "fraction": 0.29,
+    "frequencyPerThousand": 16.2
+   },
+   "AAC": {
+    "aa": "N",
+    "fraction": 0.6,
+    "frequencyPerThousand": 24.1
+   },
+   "AGC": {
+    "aa": "S",
+    "fraction": 0.22,
+    "frequencyPerThousand": 18.4
+   },
+   "ATA": {
+    "aa": "I",
+    "fraction": 0.16,
+    "frequencyPerThousand": 7.7
+   },
+   "ACA": {
+    "aa": "T",
+    "fraction": 0.31,
+    "frequencyPerThousand": 17.0
+   },
+   "AAA": {
+    "aa": "K",
+    "fraction": 0.49,
+    "frequencyPerThousand": 29.3
+   },
+   "AGA": {
+    "aa": "R",
+    "fraction": 0.26,
+    "frequencyPerThousand": 14.3
+   },
+   "ATG": {
+    "aa": "M",
+    "fraction": 1.0,
+    "frequencyPerThousand": 25.5
+   },
+   "ACG": {
+    "aa": "T",
+    "fraction": 0.13,
+    "frequencyPerThousand": 7.4
+   },
+   "AAG": {
+    "aa": "K",
+    "fraction": 0.51,
+    "frequencyPerThousand": 30.7
+   },
+   "AGG": {
+    "aa": "R",
+    "fraction": 0.19,
+    "frequencyPerThousand": 10.2
+   },
+   "GTT": {
+    "aa": "V",
+    "fraction": 0.22,
+    "frequencyPerThousand": 14.1
+   },
+   "GCT": {
+    "aa": "A",
+    "fraction": 0.32,
+    "frequencyPerThousand": 20.9
+   },
+   "GAT": {
+    "aa": "D",
+    "fraction": 0.47,
+    "frequencyPerThousand": 24.8
+   },
+   "GGT": {
+    "aa": "G",
+    "fraction": 0.22,
+    "frequencyPerThousand": 13.7
+   },
+   "GTC": {
+    "aa": "V",
+    "fraction": 0.23,
+    "frequencyPerThousand": 14.8
+   },
+   "GCC": {
+    "aa": "A",
+    "fraction": 0.3,
+    "frequencyPerThousand": 19.5
+   },
+   "GAC": {
+    "aa": "D",
+    "fraction": 0.53,
+    "frequencyPerThousand": 27.8
+   },
+   "GGC": {
+    "aa": "G",
+    "fraction": 0.28,
+    "frequencyPerThousand": 17.2
+   },
+   "GTA": {
+    "aa": "V",
+    "fraction": 0.11,
+    "frequencyPerThousand": 6.7
+   },
+   "GCA": {
+    "aa": "A",
+    "fraction": 0.25,
+    "frequencyPerThousand": 16.6
+   },
+   "GAA": {
+    "aa": "E",
+    "fraction": 0.36,
+    "frequencyPerThousand": 24.4
+   },
+   "GGA": {
+    "aa": "G",
+    "fraction": 0.34,
+    "frequencyPerThousand": 21.5
+   },
+   "GTG": {
+    "aa": "V",
+    "fraction": 0.44,
+    "frequencyPerThousand": 28.3
+   },
+   "GCG": {
+    "aa": "A",
+    "fraction": 0.13,
+    "frequencyPerThousand": 8.6
+   },
+   "GAG": {
+    "aa": "E",
+    "fraction": 0.64,
+    "frequencyPerThousand": 42.8
+   },
+   "GGG": {
+    "aa": "G",
+    "fraction": 0.16,
+    "frequencyPerThousand": 10.0
+   }
+  },
+  "xenopus": {
+   "TTT": {
+    "aa": "F",
+    "fraction": 0.56,
+    "frequencyPerThousand": 21.1
+   },
+   "TCT": {
+    "aa": "S",
+    "fraction": 0.23,
+    "frequencyPerThousand": 18.8
+   },
+   "TAT": {
+    "aa": "Y",
+    "fraction": 0.51,
+    "frequencyPerThousand": 15.5
+   },
+   "TGT": {
+    "aa": "C",
+    "fraction": 0.51,
+    "frequencyPerThousand": 10.8
+   },
+   "TTC": {
+    "aa": "F",
+    "fraction": 0.44,
+    "frequencyPerThousand": 16.8
+   },
+   "TCC": {
+    "aa": "S",
+    "fraction": 0.18,
+    "frequencyPerThousand": 15.1
+   },
+   "TAC": {
+    "aa": "Y",
+    "fraction": 0.49,
+    "frequencyPerThousand": 14.7
+   },
+   "TGC": {
+    "aa": "C",
+    "fraction": 0.49,
+    "frequencyPerThousand": 10.5
+   },
+   "TTA": {
+    "aa": "L",
+    "fraction": 0.11,
+    "frequencyPerThousand": 10.1
+   },
+   "TCA": {
+    "aa": "S",
+    "fraction": 0.16,
+    "frequencyPerThousand": 13.4
+   },
+   "TAA": {
+    "aa": "*",
+    "fraction": 0.43,
+    "frequencyPerThousand": 1.0
+   },
+   "TGA": {
+    "aa": "*",
+    "fraction": 0.39,
+    "frequencyPerThousand": 0.9
+   },
+   "TTG": {
+    "aa": "L",
+    "fraction": 0.16,
+    "frequencyPerThousand": 15.2
+   },
+   "TCG": {
+    "aa": "S",
+    "fraction": 0.05,
+    "frequencyPerThousand": 3.8
+   },
+   "TAG": {
+    "aa": "*",
+    "fraction": 0.18,
+    "frequencyPerThousand": 0.4
+   },
+   "TGG": {
+    "aa": "W",
+    "fraction": 1.0,
+    "frequencyPerThousand": 11.2
+   },
+   "CTT": {
+    "aa": "L",
+    "fraction": 0.18,
+    "frequencyPerThousand": 17.0
+   },
+   "CCT": {
+    "aa": "P",
+    "fraction": 0.32,
+    "frequencyPerThousand": 17.4
+   },
+   "CAT": {
+    "aa": "H",
+    "fraction": 0.5,
+    "frequencyPerThousand": 12.7
+   },
+   "CGT": {
+    "aa": "R",
+    "fraction": 0.12,
+    "frequencyPerThousand": 6.3
+   },
+   "CTC": {
+    "aa": "L",
+    "fraction": 0.14,
+    "frequencyPerThousand": 13.0
+   },
+   "CCC": {
+    "aa": "P",
+    "fraction": 0.22,
+    "frequencyPerThousand": 12.1
+   },
+   "CAC": {
+    "aa": "H",
+    "fraction": 0.5,
+    "frequencyPerThousand": 12.5
+   },
+   "CGC": {
+    "aa": "R",
+    "fraction": 0.13,
+    "frequencyPerThousand": 6.7
+   },
+   "CTA": {
+    "aa": "L",
+    "fraction": 0.1,
+    "frequencyPerThousand": 9.2
+   },
+   "CCA": {
+    "aa": "P",
+    "fraction": 0.37,
+    "frequencyPerThousand": 19.7
+   },
+   "CAA": {
+    "aa": "Q",
+    "fraction": 0.36,
+    "frequencyPerThousand": 16.8
+   },
+   "CGA": {
+    "aa": "R",
+    "fraction": 0.12,
+    "frequencyPerThousand": 6.4
+   },
+   "CTG": {
+    "aa": "L",
+    "fraction": 0.3,
+    "frequencyPerThousand": 27.8
+   },
+   "CCG": {
+    "aa": "P",
+    "fraction": 0.09,
+    "frequencyPerThousand": 4.7
+   },
+   "CAG": {
+    "aa": "Q",
+    "fraction": 0.64,
+    "frequencyPerThousand": 29.5
+   },
+   "CGG": {
+    "aa": "R",
+    "fraction": 0.12,
+    "frequencyPerThousand": 6.4
+   },
+   "ATT": {
+    "aa": "I",
+    "fraction": 0.42,
+    "frequencyPerThousand": 21.0
+   },
+   "ACT": {
+    "aa": "T",
+    "fraction": 0.3,
+    "frequencyPerThousand": 15.9
+   },
+   "AAT": {
+    "aa": "N",
+    "fraction": 0.52,
+    "frequencyPerThousand": 22.3
+   },
+   "AGT": {
+    "aa": "S",
+    "fraction": 0.18,
+    "frequencyPerThousand": 14.4
+   },
+   "ATC": {
+    "aa": "I",
+    "fraction": 0.35,
+    "frequencyPerThousand": 17.5
+   },
+   "ACC": {
+    "aa": "T",
+    "fraction": 0.26,
+    "frequencyPerThousand": 14.1
+   },
+   "AAC": {
+    "aa": "N",
+    "fraction": 0.48,
+    "frequencyPerThousand": 20.5
+   },
+   "AGC": {
+    "aa": "S",
+    "fraction": 0.2,
+    "frequencyPerThousand": 16.1
+   },
+   "ATA": {
+    "aa": "I",
+    "fraction": 0.23,
+    "frequencyPerThousand": 11.6
+   },
+   "ACA": {
+    "aa": "T",
+    "fraction": 0.35,
+    "frequencyPerThousand": 19.0
+   },
+   "AAA": {
+    "aa": "K",
+    "fraction": 0.51,
+    "frequencyPerThousand": 32.9
+   },
+   "AGA": {
+    "aa": "R",
+    "fraction": 0.28,
+    "frequencyPerThousand": 14.7
+   },
+   "ATG": {
+    "aa": "M",
+    "fraction": 1.0,
+    "frequencyPerThousand": 25.0
+   },
+   "ACG": {
+    "aa": "T",
+    "fraction": 0.09,
+    "frequencyPerThousand": 4.7
+   },
+   "AAG": {
+    "aa": "K",
+    "fraction": 0.49,
+    "frequencyPerThousand": 31.9
+   },
+   "AGG": {
+    "aa": "R",
+    "fraction": 0.22,
+    "frequencyPerThousand": 11.4
+   },
+   "GTT": {
+    "aa": "V",
+    "fraction": 0.27,
+    "frequencyPerThousand": 16.3
+   },
+   "GCT": {
+    "aa": "A",
+    "fraction": 0.33,
+    "frequencyPerThousand": 21.1
+   },
+   "GAT": {
+    "aa": "D",
+    "fraction": 0.57,
+    "frequencyPerThousand": 30.3
+   },
+   "GGT": {
+    "aa": "G",
+    "fraction": 0.21,
+    "frequencyPerThousand": 12.6
+   },
+   "GTC": {
+    "aa": "V",
+    "fraction": 0.2,
+    "frequencyPerThousand": 12.0
+   },
+   "GCC": {
+    "aa": "A",
+    "fraction": 0.27,
+    "frequencyPerThousand": 17.2
+   },
+   "GAC": {
+    "aa": "D",
+    "fraction": 0.43,
+    "frequencyPerThousand": 22.6
+   },
+   "GGC": {
+    "aa": "G",
+    "fraction": 0.23,
+    "frequencyPerThousand": 14.2
+   },
+   "GTA": {
+    "aa": "V",
+    "fraction": 0.17,
+    "frequencyPerThousand": 10.6
+   },
+   "GCA": {
+    "aa": "A",
+    "fraction": 0.32,
+    "frequencyPerThousand": 20.6
+   },
+   "GAA": {
+    "aa": "E",
+    "fraction": 0.52,
+    "frequencyPerThousand": 36.5
+   },
+   "GGA": {
+    "aa": "G",
+    "fraction": 0.35,
+    "frequencyPerThousand": 21.4
+   },
+   "GTG": {
+    "aa": "V",
+    "fraction": 0.36,
+    "frequencyPerThousand": 22.1
+   },
+   "GCG": {
+    "aa": "A",
+    "fraction": 0.07,
+    "frequencyPerThousand": 4.7
+   },
+   "GAG": {
+    "aa": "E",
+    "fraction": 0.48,
+    "frequencyPerThousand": 34.3
+   },
+   "GGG": {
+    "aa": "G",
+    "fraction": 0.21,
+    "frequencyPerThousand": 12.9
+   }
+  },
+  "spombe": {
+   "TTT": {
+    "aa": "F",
+    "fraction": 0.71,
+    "frequencyPerThousand": 32.5
+   },
+   "TCT": {
+    "aa": "S",
+    "fraction": 0.33,
+    "frequencyPerThousand": 30.3
+   },
+   "TAT": {
+    "aa": "Y",
+    "fraction": 0.65,
+    "frequencyPerThousand": 22.1
+   },
+   "TGT": {
+    "aa": "C",
+    "fraction": 0.62,
+    "frequencyPerThousand": 9.0
+   },
+   "TTC": {
+    "aa": "F",
+    "fraction": 0.29,
+    "frequencyPerThousand": 13.0
+   },
+   "TCC": {
+    "aa": "S",
+    "fraction": 0.13,
+    "frequencyPerThousand": 12.2
+   },
+   "TAC": {
+    "aa": "Y",
+    "fraction": 0.35,
+    "frequencyPerThousand": 11.8
+   },
+   "TGC": {
+    "aa": "C",
+    "fraction": 0.38,
+    "frequencyPerThousand": 5.6
+   },
+   "TTA": {
+    "aa": "L",
+    "fraction": 0.27,
+    "frequencyPerThousand": 26.3
+   },
+   "TCA": {
+    "aa": "S",
+    "fraction": 0.2,
+    "frequencyPerThousand": 18.1
+   },
+   "TAA": {
+    "aa": "*",
+    "fraction": 0.59,
+    "frequencyPerThousand": 1.3
+   },
+   "TGA": {
+    "aa": "*",
+    "fraction": 0.2,
+    "frequencyPerThousand": 0.4
+   },
+   "TTG": {
+    "aa": "L",
+    "fraction": 0.25,
+    "frequencyPerThousand": 24.1
+   },
+   "TCG": {
+    "aa": "S",
+    "fraction": 0.09,
+    "frequencyPerThousand": 8.1
+   },
+   "TAG": {
+    "aa": "*",
+    "fraction": 0.21,
+    "frequencyPerThousand": 0.4
+   },
+   "TGG": {
+    "aa": "W",
+    "fraction": 1.0,
+    "frequencyPerThousand": 11.1
+   },
+   "CTT": {
+    "aa": "L",
+    "fraction": 0.26,
+    "frequencyPerThousand": 25.3
+   },
+   "CCT": {
+    "aa": "P",
+    "fraction": 0.46,
+    "frequencyPerThousand": 21.6
+   },
+   "CAT": {
+    "aa": "H",
+    "fraction": 0.72,
+    "frequencyPerThousand": 16.3
+   },
+   "CGT": {
+    "aa": "R",
+    "fraction": 0.32,
+    "frequencyPerThousand": 15.6
+   },
+   "CTC": {
+    "aa": "L",
+    "fraction": 0.07,
+    "frequencyPerThousand": 7.3
+   },
+   "CCC": {
+    "aa": "P",
+    "fraction": 0.17,
+    "frequencyPerThousand": 8.1
+   },
+   "CAC": {
+    "aa": "H",
+    "fraction": 0.28,
+    "frequencyPerThousand": 6.3
+   },
+   "CGC": {
+    "aa": "R",
+    "fraction": 0.12,
+    "frequencyPerThousand": 6.0
+   },
+   "CTA": {
+    "aa": "L",
+    "fraction": 0.09,
+    "frequencyPerThousand": 8.7
+   },
+   "CCA": {
+    "aa": "P",
+    "fraction": 0.27,
+    "frequencyPerThousand": 12.7
+   },
+   "CAA": {
+    "aa": "Q",
+    "fraction": 0.72,
+    "frequencyPerThousand": 27.4
+   },
+   "CGA": {
+    "aa": "R",
+    "fraction": 0.16,
+    "frequencyPerThousand": 8.0
+   },
+   "CTG": {
+    "aa": "L",
+    "fraction": 0.07,
+    "frequencyPerThousand": 6.5
+   },
+   "CCG": {
+    "aa": "P",
+    "fraction": 0.1,
+    "frequencyPerThousand": 4.6
+   },
+   "CAG": {
+    "aa": "Q",
+    "fraction": 0.28,
+    "frequencyPerThousand": 10.9
+   },
+   "CGG": {
+    "aa": "R",
+    "fraction": 0.06,
+    "frequencyPerThousand": 3.0
+   },
+   "ATT": {
+    "aa": "I",
+    "fraction": 0.57,
+    "frequencyPerThousand": 35.1
+   },
+   "ACT": {
+    "aa": "T",
+    "fraction": 0.42,
+    "frequencyPerThousand": 23.0
+   },
+   "AAT": {
+    "aa": "N",
+    "fraction": 0.66,
+    "frequencyPerThousand": 34.1
+   },
+   "AGT": {
+    "aa": "S",
+    "fraction": 0.16,
+    "frequencyPerThousand": 14.9
+   },
+   "ATC": {
+    "aa": "I",
+    "fraction": 0.21,
+    "frequencyPerThousand": 12.6
+   },
+   "ACC": {
+    "aa": "T",
+    "fraction": 0.2,
+    "frequencyPerThousand": 10.7
+   },
+   "AAC": {
+    "aa": "N",
+    "fraction": 0.34,
+    "frequencyPerThousand": 17.8
+   },
+   "AGC": {
+    "aa": "S",
+    "fraction": 0.1,
+    "frequencyPerThousand": 9.2
+   },
+   "ATA": {
+    "aa": "I",
+    "fraction": 0.22,
+    "frequencyPerThousand": 13.5
+   },
+   "ACA": {
+    "aa": "T",
+    "fraction": 0.26,
+    "frequencyPerThousand": 14.3
+   },
+   "AAA": {
+    "aa": "K",
+    "fraction": 0.62,
+    "frequencyPerThousand": 39.8
+   },
+   "AGA": {
+    "aa": "R",
+    "fraction": 0.23,
+    "frequencyPerThousand": 11.3
+   },
+   "ATG": {
+    "aa": "M",
+    "fraction": 1.0,
+    "frequencyPerThousand": 20.8
+   },
+   "ACG": {
+    "aa": "T",
+    "fraction": 0.12,
+    "frequencyPerThousand": 6.6
+   },
+   "AAG": {
+    "aa": "K",
+    "fraction": 0.38,
+    "frequencyPerThousand": 24.5
+   },
+   "AGG": {
+    "aa": "R",
+    "fraction": 0.1,
+    "frequencyPerThousand": 5.1
+   },
+   "GTT": {
+    "aa": "V",
+    "fraction": 0.48,
+    "frequencyPerThousand": 29.0
+   },
+   "GCT": {
+    "aa": "A",
+    "fraction": 0.48,
+    "frequencyPerThousand": 29.8
+   },
+   "GAT": {
+    "aa": "D",
+    "fraction": 0.71,
+    "frequencyPerThousand": 38.0
+   },
+   "GGT": {
+    "aa": "G",
+    "fraction": 0.43,
+    "frequencyPerThousand": 21.5
+   },
+   "GTC": {
+    "aa": "V",
+    "fraction": 0.18,
+    "frequencyPerThousand": 10.7
+   },
+   "GCC": {
+    "aa": "A",
+    "fraction": 0.18,
+    "frequencyPerThousand": 11.5
+   },
+   "GAC": {
+    "aa": "D",
+    "fraction": 0.29,
+    "frequencyPerThousand": 15.7
+   },
+   "GGC": {
+    "aa": "G",
+    "fraction": 0.17,
+    "frequencyPerThousand": 8.3
+   },
+   "GTA": {
+    "aa": "V",
+    "fraction": 0.2,
+    "frequencyPerThousand": 12.4
+   },
+   "GCA": {
+    "aa": "A",
+    "fraction": 0.25,
+    "frequencyPerThousand": 15.9
+   },
+   "GAA": {
+    "aa": "E",
+    "fraction": 0.68,
+    "frequencyPerThousand": 44.4
+   },
+   "GGA": {
+    "aa": "G",
+    "fraction": 0.32,
+    "frequencyPerThousand": 15.9
+   },
+   "GTG": {
+    "aa": "V",
+    "fraction": 0.14,
+    "frequencyPerThousand": 8.3
+   },
+   "GCG": {
+    "aa": "A",
+    "fraction": 0.09,
+    "frequencyPerThousand": 5.4
+   },
+   "GAG": {
+    "aa": "E",
+    "fraction": 0.32,
+    "frequencyPerThousand": 21.0
+   },
+   "GGG": {
+    "aa": "G",
+    "fraction": 0.09,
+    "frequencyPerThousand": 4.4
+   }
+  },
+  "tobacco": {
+   "TTT": {
+    "aa": "F",
+    "fraction": 0.58,
+    "frequencyPerThousand": 25.1
+   },
+   "TCT": {
+    "aa": "S",
+    "fraction": 0.26,
+    "frequencyPerThousand": 20.0
+   },
+   "TAT": {
+    "aa": "Y",
+    "fraction": 0.57,
+    "frequencyPerThousand": 17.8
+   },
+   "TGT": {
+    "aa": "C",
+    "fraction": 0.58,
+    "frequencyPerThousand": 9.8
+   },
+   "TTC": {
+    "aa": "F",
+    "fraction": 0.42,
+    "frequencyPerThousand": 18.0
+   },
+   "TCC": {
+    "aa": "S",
+    "fraction": 0.13,
+    "frequencyPerThousand": 10.2
+   },
+   "TAC": {
+    "aa": "Y",
+    "fraction": 0.43,
+    "frequencyPerThousand": 13.5
+   },
+   "TGC": {
+    "aa": "C",
+    "fraction": 0.42,
+    "frequencyPerThousand": 7.2
+   },
+   "TTA": {
+    "aa": "L",
+    "fraction": 0.15,
+    "frequencyPerThousand": 13.4
+   },
+   "TCA": {
+    "aa": "S",
+    "fraction": 0.23,
+    "frequencyPerThousand": 17.6
+   },
+   "TAA": {
+    "aa": "*",
+    "fraction": 0.42,
+    "frequencyPerThousand": 1.1
+   },
+   "TGA": {
+    "aa": "*",
+    "fraction": 0.39,
+    "frequencyPerThousand": 1.0
+   },
+   "TTG": {
+    "aa": "L",
+    "fraction": 0.24,
+    "frequencyPerThousand": 22.3
+   },
+   "TCG": {
+    "aa": "S",
+    "fraction": 0.07,
+    "frequencyPerThousand": 5.3
+   },
+   "TAG": {
+    "aa": "*",
+    "fraction": 0.19,
+    "frequencyPerThousand": 0.5
+   },
+   "TGG": {
+    "aa": "W",
+    "fraction": 1.0,
+    "frequencyPerThousand": 12.2
+   },
+   "CTT": {
+    "aa": "L",
+    "fraction": 0.26,
+    "frequencyPerThousand": 24.0
+   },
+   "CCT": {
+    "aa": "P",
+    "fraction": 0.37,
+    "frequencyPerThousand": 18.7
+   },
+   "CAT": {
+    "aa": "H",
+    "fraction": 0.61,
+    "frequencyPerThousand": 13.4
+   },
+   "CGT": {
+    "aa": "R",
+    "fraction": 0.15,
+    "frequencyPerThousand": 7.5
+   },
+   "CTC": {
+    "aa": "L",
+    "fraction": 0.13,
+    "frequencyPerThousand": 12.3
+   },
+   "CCC": {
+    "aa": "P",
+    "fraction": 0.13,
+    "frequencyPerThousand": 6.6
+   },
+   "CAC": {
+    "aa": "H",
+    "fraction": 0.39,
+    "frequencyPerThousand": 8.7
+   },
+   "CGC": {
+    "aa": "R",
+    "fraction": 0.08,
+    "frequencyPerThousand": 3.9
+   },
+   "CTA": {
+    "aa": "L",
+    "fraction": 0.1,
+    "frequencyPerThousand": 9.4
+   },
+   "CCA": {
+    "aa": "P",
+    "fraction": 0.4,
+    "frequencyPerThousand": 19.8
+   },
+   "CAA": {
+    "aa": "Q",
+    "fraction": 0.58,
+    "frequencyPerThousand": 20.7
+   },
+   "CGA": {
+    "aa": "R",
+    "fraction": 0.11,
+    "frequencyPerThousand": 5.3
+   },
+   "CTG": {
+    "aa": "L",
+    "fraction": 0.11,
+    "frequencyPerThousand": 10.2
+   },
+   "CCG": {
+    "aa": "P",
+    "fraction": 0.1,
+    "frequencyPerThousand": 5.0
+   },
+   "CAG": {
+    "aa": "Q",
+    "fraction": 0.42,
+    "frequencyPerThousand": 15.0
+   },
+   "CGG": {
+    "aa": "R",
+    "fraction": 0.08,
+    "frequencyPerThousand": 3.7
+   },
+   "ATT": {
+    "aa": "I",
+    "fraction": 0.5,
+    "frequencyPerThousand": 27.8
+   },
+   "ACT": {
+    "aa": "T",
+    "fraction": 0.39,
+    "frequencyPerThousand": 20.3
+   },
+   "AAT": {
+    "aa": "N",
+    "fraction": 0.61,
+    "frequencyPerThousand": 28.0
+   },
+   "AGT": {
+    "aa": "S",
+    "fraction": 0.17,
+    "frequencyPerThousand": 13.3
+   },
+   "ATC": {
+    "aa": "I",
+    "fraction": 0.25,
+    "frequencyPerThousand": 13.9
+   },
+   "ACC": {
+    "aa": "T",
+    "fraction": 0.19,
+    "frequencyPerThousand": 9.7
+   },
+   "AAC": {
+    "aa": "N",
+    "fraction": 0.39,
+    "frequencyPerThousand": 17.9
+   },
+   "AGC": {
+    "aa": "S",
+    "fraction": 0.13,
+    "frequencyPerThousand": 10.0
+   },
+   "ATA": {
+    "aa": "I",
+    "fraction": 0.25,
+    "frequencyPerThousand": 14.0
+   },
+   "ACA": {
+    "aa": "T",
+    "fraction": 0.34,
+    "frequencyPerThousand": 17.4
+   },
+   "AAA": {
+    "aa": "K",
+    "fraction": 0.49,
+    "frequencyPerThousand": 32.6
+   },
+   "AGA": {
+    "aa": "R",
+    "fraction": 0.33,
+    "frequencyPerThousand": 16.0
+   },
+   "ATG": {
+    "aa": "M",
+    "fraction": 1.0,
+    "frequencyPerThousand": 25.0
+   },
+   "ACG": {
+    "aa": "T",
+    "fraction": 0.09,
+    "frequencyPerThousand": 4.5
+   },
+   "AAG": {
+    "aa": "K",
+    "fraction": 0.51,
+    "frequencyPerThousand": 33.5
+   },
+   "AGG": {
+    "aa": "R",
+    "fraction": 0.25,
+    "frequencyPerThousand": 12.2
+   },
+   "GTT": {
+    "aa": "V",
+    "fraction": 0.41,
+    "frequencyPerThousand": 26.8
+   },
+   "GCT": {
+    "aa": "A",
+    "fraction": 0.43,
+    "frequencyPerThousand": 31.2
+   },
+   "GAT": {
+    "aa": "D",
+    "fraction": 0.69,
+    "frequencyPerThousand": 36.9
+   },
+   "GGT": {
+    "aa": "G",
+    "fraction": 0.33,
+    "frequencyPerThousand": 22.3
+   },
+   "GTC": {
+    "aa": "V",
+    "fraction": 0.17,
+    "frequencyPerThousand": 11.1
+   },
+   "GCC": {
+    "aa": "A",
+    "fraction": 0.17,
+    "frequencyPerThousand": 12.5
+   },
+   "GAC": {
+    "aa": "D",
+    "fraction": 0.31,
+    "frequencyPerThousand": 16.9
+   },
+   "GGC": {
+    "aa": "G",
+    "fraction": 0.17,
+    "frequencyPerThousand": 11.2
+   },
+   "GTA": {
+    "aa": "V",
+    "fraction": 0.17,
+    "frequencyPerThousand": 11.4
+   },
+   "GCA": {
+    "aa": "A",
+    "fraction": 0.32,
+    "frequencyPerThousand": 23.1
+   },
+   "GAA": {
+    "aa": "E",
+    "fraction": 0.55,
+    "frequencyPerThousand": 36.0
+   },
+   "GGA": {
+    "aa": "G",
+    "fraction": 0.34,
+    "frequencyPerThousand": 23.2
+   },
+   "GTG": {
+    "aa": "V",
+    "fraction": 0.25,
+    "frequencyPerThousand": 16.7
+   },
+   "GCG": {
+    "aa": "A",
+    "fraction": 0.08,
+    "frequencyPerThousand": 5.8
+   },
+   "GAG": {
+    "aa": "E",
+    "fraction": 0.45,
+    "frequencyPerThousand": 29.4
+   },
+   "GGG": {
+    "aa": "G",
+    "fraction": 0.16,
+    "frequencyPerThousand": 10.5
+   }
+  }
+ }
+}
