@@ -3,6 +3,7 @@ import type { Annotation } from '@/core/plasmid/model';
 import type { DocumentOrf } from '@/core/plasmid/analysis';
 import { locationSequence, type Location, type Strand } from '@/core/plasmid/coordinates';
 import { translateDNA } from '@/core/plasmid';
+import { copyText } from './clipboard';
 import { addAnnotation, deleteAnnotation, replaceAnnotation } from '@/core/plasmid/document';
 import { applyDocumentEdit, clearSelection, selectRange, type WorkspaceState } from './workspace';
 
@@ -92,6 +93,16 @@ export function AnnotationInspector({ workspace, onWorkspaceChange, orfs = [], o
       }
     } catch (cause) { setCopyNotice(cause instanceof Error ? cause.message : 'Could not copy sequence.'); }
   };
+  const dna = (() => { try { return location ? locationSequence(plasmid.sequence, location) : ''; } catch { return ''; } })();
+  const protein = (() => {
+    if (!dna || dna.length < 3) return '';
+    const isCds = annotation?.type === 'CDS' || !!orf;
+    if (!isCds && dna.length % 3 !== 0) return '';
+    return translateDNA(dna.slice(0, dna.length - (dna.length % 3)));
+  })();
+  const block = (text: string, wrap: number) => text.replace(new RegExp(`(.{${wrap}})`, 'g'), '$1\n').trim();
+  const LIMIT = 6000;
+  const quick = async (label: string, text: string) => setCopyNotice((await copyText(text)) ? `${label} copied.` : 'Copy was blocked; select the text and press Ctrl+C.');
   const create = () => {
     if (!rangeLocation) return;
     let id: string;
@@ -109,6 +120,16 @@ export function AnnotationInspector({ workspace, onWorkspaceChange, orfs = [], o
   return <aside aria-label="Annotation inspector" class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
     <h2 class="font-semibold text-slate-900 dark:text-slate-100">Annotation inspector</h2>
     {location ? <p class="font-mono text-xs text-slate-500 dark:text-slate-400">{location.segments.map(segment => `${segment.start + 1}–${segment.end}`).join(', ')} bp · {location.strand === -1 ? 'reverse' : location.strand === 1 ? 'forward' : 'unstranded'}</p> : <p class="text-sm text-slate-500 dark:text-slate-400">Select a range or annotation to inspect it.</p>}
+    {annotation && <p class="text-sm"><strong>{annotation.name}</strong> <span class="text-slate-500 dark:text-slate-400">· {annotation.type} · {dna.length.toLocaleString()} bp</span></p>}
+    {dna && <section aria-label="Feature DNA" class="space-y-1">
+      <div class="flex items-center justify-between text-xs font-semibold"><span>DNA ({location?.strand === -1 ? 'reverse strand, 5′→3′' : '5′→3′'})</span><button class="font-normal underline" onClick={() => void quick('DNA', dna)}>Copy</button></div>
+      <pre data-testid="feature-dna" class="max-h-40 select-text overflow-auto whitespace-pre-wrap break-all rounded bg-slate-50 p-2 font-mono text-xs dark:bg-slate-950">{block(dna.slice(0, LIMIT), 60)}{dna.length > LIMIT ? `\n… ${(dna.length - LIMIT).toLocaleString()} more bp (use Copy)` : ''}</pre>
+    </section>}
+    {protein && <section aria-label="Feature translation" class="space-y-1">
+      <div class="flex items-center justify-between text-xs font-semibold"><span>Translation ({protein.replace(/\*$/, '').length} aa)</span><button class="font-normal underline" onClick={() => void quick('Protein', protein)}>Copy</button></div>
+      <pre data-testid="feature-protein" class="max-h-40 select-text overflow-auto whitespace-pre-wrap break-all rounded bg-slate-50 p-2 font-mono text-xs dark:bg-slate-950">{block(protein.slice(0, LIMIT), 60)}</pre>
+      {protein.slice(0, -1).includes('*') && <p class="text-xs text-amber-700 dark:text-amber-400">Contains an internal stop codon, so this may not be a coding frame.</p>}
+    </section>}
     <div class="flex flex-wrap gap-2"><button class={BUTTON} disabled={!location} onClick={() => void copy(false)}>Copy DNA</button><button class={BUTTON} disabled={!location} onClick={() => void copy(true)}>Copy protein</button></div>
     {copyNotice && <p role="status" class="text-xs text-slate-500 dark:text-slate-400">{copyNotice}</p>}
     {copyFallback !== undefined && <label class="block text-xs">Sequence to copy<textarea class={`${FIELD} font-mono`} ref={fallbackRef} readOnly value={copyFallback} /></label>}

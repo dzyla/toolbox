@@ -219,3 +219,12 @@ describe('Selection action bar', () => {
     expect(screen.getAllByText(/My tag/).length).toBeGreaterThan(0);
   });
 });
+
+describe('Feature detail', () => {
+  it('shows the DNA and translation of a clicked feature', () => {
+    open();
+    const bar = viewport().querySelector<HTMLElement>('[data-annotation-id]')!;
+    fireEvent.pointerDown(bar, { button: 0, pointerId: 1 });
+    expect(screen.getByTestId('feature-dna').textContent!.length).toBeGreaterThan(5);
+  });
+});
